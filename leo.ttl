@@ -1,0 +1,410 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix vann: <http://purl.org/vocab/vann/> . 
+
+# =============================================================================
+# Part 1. Core metric identity and ontology metadata
+# =============================================================================
+
+# Concepts
+
+<https://w3id.org/leo-ontology/>  a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/leo-ontology/1.0> ;
+    # owl:versionInfo "1.0" ;
+    dcterms:title "LLM Evaluation Ontology"@en ;
+    dcterms:description "An ontology organised into six parts: core metric identity, provenance, input prerequisites, output specification, evaluation scope, and interpretation guidance."@en ;
+    dcterms:creator "Daan Di Scala"@en ;
+    dcterms:creator "Mara Spadon"@en ; 
+    dcterms:issued "2026-12-09"^^xsd:date ;
+    dcterms:created "2026-12-09"^^xsd:date ; 
+    dcterms:modified "2026-12-09"^^xsd:date ;
+    dcterms:publisher "TNO"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:bibliographicCitation "LEO: An Ontology for Large Language Model Evaluation Metrics"@en ;
+    vann:preferredNamespaceUri "https://w3id.org/leo-ontology/#"^^xsd:anyURI ; 
+    vann:preferredNamespacePrefix "leo" .
+
+leo:Metric a owl:Class ;
+    rdfs:label "Metric"@en ;
+    rdfs:comment "A method or measure used to evaluate a property of an LLM or its output."@en .
+
+leo:UnderlyingTechnique a owl:Class ;
+    rdfs:label "Underlying technique"@en ;
+    rdfs:comment "Technique used in evaluation."@en .
+
+leo:LLMJudgedMetric a owl:Class ;
+    rdfs:label "LLM-judged metric"@en ;
+    rdfs:comment "Metric using an LLM-as-a-Judge (LAAJ) approach."@en ;
+    rdfs:subClassOf leo:Metric ;
+    owl:disjointWith leo:NonLLMJudgedMetric .
+
+leo:NonLLMJudgedMetric a owl:Class ;
+    rdfs:label "Non-LLM-judged metric"@en ;
+    rdfs:comment "Metric that does not use an LLM-as-a-Judge (LAAJ) approach."@en ;
+    rdfs:subClassOf leo:Metric ;
+    owl:disjointWith leo:LLMJudgedMetric .
+
+# Properties
+
+leo:hasUnderlyingTechnique a owl:ObjectProperty ;
+    rdfs:label "has underlying technique"@en ;
+    rdfs:comment "The underlying technique used to evaluate a property."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:UnderlyingTechnique .
+
+leo:hasFullName a owl:DatatypeProperty ;
+    rdfs:label "has full name"@en ;
+    rdfs:comment "The full name of a metric."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range xsd:string .
+
+leo:isVariantOf a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "is variant of"@en ;
+    rdfs:comment "Relates metrics regarded as variants of one another."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:Metric .
+
+
+# =============================================================================
+# Part 2. Sources, dates, authors
+# =============================================================================
+
+# Concepts
+
+leo:PublishedSource a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Source"@en ;
+    rdfs:comment "A publication, dataset, software resource, or other source documenting a metric."@en .
+
+# Properties
+
+leo:hasAuthor a owl:ObjectProperty ;
+    rdfs:subPropertyOf dcterms:creator ;
+    rdfs:label "has author"@en ;
+    rdfs:comment "The author of the published source."@en ;
+    rdfs:domain leo:PublishedSource ;
+    rdfs:range foaf:Person .
+
+leo:publishedOn a owl:DatatypeProperty ;
+    rdfs:subPropertyOf dcterms:issued ;
+    rdfs:label "published on"@en ;
+    rdfs:comment "The date on which a source was published."@en ;
+    rdfs:domain leo:PublishedSource .
+
+leo:hasSource a owl:ObjectProperty ;
+    rdfs:label "has source"@en ;
+    rdfs:comment "Links a metric, required reference text, or prompt to its primary source documenting it."@en ;
+    rdfs:domain [ 
+        a owl:Class ;
+        owl:unionOf ( leo:Metric leo:ReferenceText leo:Prompt )
+    ] ;
+    rdfs:range leo:PublishedSource .
+
+leo:isSupportedBySource a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:label "is supported by source"@en ;
+    rdfs:comment "Links an interpretation to the source from which it was derived or informed."@en ;
+    rdfs:domain leo:InterpretationGuidance ;
+    rdfs:range leo:PublishedSource .
+
+# =============================================================================
+# Part 3. Input requirements, including prompts and reference texts
+# =============================================================================
+
+# Concepts
+
+leo:MetricInput a owl:Class ;
+    rdfs:label "Metric input"@en ;
+    rdfs:comment "A description of input requirements for applying a metric, including reference material and prompts for LLM-judged metrics"@en .
+
+leo:LLMMetricInput a owl:Class ;
+    rdfs:label "LLM input"@en ;
+    rdfs:comment "Input elements specifically required for applying a metric that involve the use and configuration of LLMs."@en ;
+    rdfs:subClassOf leo:MetricInput .
+
+leo:Text a owl:Class ;
+    rdfs:label "Text"@en ;
+    rdfs:comment "Text required to compute a metric."@en .
+
+leo:LLMGeneratedText a owl:Class ;
+    rdfs:subClassOf leo:Text ;
+    rdfs:label "LLM-generated text"@en ;
+    rdfs:comment "LLM-generated text required to compute a metric."@en .
+
+leo:ReferenceText a owl:Class ;
+    rdfs:subClassOf leo:Text ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "Human or generated reference text required to compute a metric."@en .
+
+leo:HumanReferenceText a owl:Class ;
+    rdfs:subClassOf leo:ReferenceText ;
+    rdfs:label "Human reference text"@en ;
+    rdfs:comment "Human-authored reference text required to compute a metric."@en .
+
+leo:SyntheticReferenceText a owl:Class ;
+    rdfs:subClassOf leo:ReferenceText ;
+    owl:disjointWith leo:HumanReferenceText ;
+    rdfs:label "Synthetic reference text"@en ;
+    rdfs:comment "A requirement for synthetic reference text to compute a metric."@en .
+
+leo:referenceTextBelongsToDataset a owl:ObjectProperty ;
+    rdfs:label "reference text belongs to dataset"@en ;
+    rdfs:comment "Identifies the dataset from which the required reference text is drawn."@en ;
+    rdfs:domain leo:ReferenceText ;
+    rdfs:range dcat:Dataset .
+
+leo:Prompt a owl:Class ;
+    rdfs:label "Prompt"@en ;
+    rdfs:comment "Prompt required as input for LLM-based metric."@en .
+
+# Properties
+
+leo:hasInput a owl:ObjectProperty ;
+    rdfs:label "requires input"@en ;
+    rdfs:comment "Links a metric to a description of its prerequisite inputs."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:MetricInput . 
+
+leo:hasLLMInput a owl:ObjectProperty ;
+    rdfs:subPropertyOf leo:hasInput ;
+    rdfs:label "has LLM input"@en ;
+    rdfs:comment "Links an LLM-judged metric to its LLM-specific input requirements."@en ;
+    rdfs:domain leo:LLMJudgedMetric ;
+    rdfs:range leo:LLMMetricInput .
+
+leo:requiresInputText a owl:ObjectProperty ;
+    rdfs:label "requires input text"@en ;
+    rdfs:comment "Links a metric input description to its text requirement."@en ;
+    rdfs:domain leo:MetricInput ;
+    rdfs:range leo:Text .
+
+leo:requiresPrompt a owl:ObjectProperty ;
+    rdfs:label "requires prompt"@en ;
+    rdfs:comment "Identifies a prompt required by an LLM-specific metric input description."@en ;
+    rdfs:domain leo:LLMMetricInput ;
+    rdfs:range leo:Prompt .
+
+leo:hasReferenceLanguage a owl:ObjectProperty ;
+    rdfs:label "has language"@en ;
+    rdfs:comment "Specifies the language of the reference text."@en ;
+    rdfs:domain leo:ReferenceText ;
+    rdfs:range dcterms:LinguisticSystem ;
+    rdfs:subPropertyOf dcterms:language .
+
+# =============================================================================
+# Part 4. Output, including highest, lowest, best and worst scores, and supplemental output
+# =============================================================================
+
+# Concepts
+
+leo:MetricOutput a owl:Class ;
+    rdfs:label "Metric output"@en ;
+    rdfs:comment "The type and value range of a metric's output."@en .
+
+leo:NumericOutput a owl:Class ;
+    rdfs:subClassOf leo:MetricOutput ;
+    rdfs:label "Metric numeric output"@en ;
+    rdfs:comment "An output expressed as a number."@en .
+
+leo:TextualOutput a owl:Class ;
+    rdfs:subClassOf leo:MetricOutput ;
+    rdfs:label "Metric textual output"@en ;
+    rdfs:comment "An output expressed as text."@en .
+
+leo:SupplementalOutput a owl:Class ;
+    rdfs:subClassOf leo:MetricOutput ;
+    rdfs:label "Supplemental output"@en ;
+    rdfs:comment "Extra information provided alongside the main output."@en .
+
+leo:MetricOutputRationale a owl:Class ;
+    rdfs:subClassOf leo:SupplementalOutput ;
+    rdfs:label "Metric output rationale"@en ;
+    rdfs:comment "A rationale indicating reasoning behind a metric's output, provided alongside main output."@en .
+
+leo:UncertaintyScore a owl:Class ;
+    rdfs:subClassOf leo:SupplementalOutput ;
+    rdfs:label "Uncertainty score"@en ;
+    rdfs:comment "A score indicating uncertainty in the output, provided alongside main output."@en .
+
+# Properties
+
+leo:hasOutput a owl:ObjectProperty ;
+    rdfs:label "has output"@en ;
+    rdfs:comment "Links a metric to the specification of its output type and value range."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:MetricOutput .
+
+leo:hasBestValue a owl:DatatypeProperty ;
+    rdfs:label "has best value"@en ;
+    rdfs:comment "The optimal output value when defined; not necessarily the numeric maximum or 1."@en ;
+    rdfs:domain leo:NumericOutput ;
+    rdfs:range xsd:decimal . 
+
+leo:hasWorstValue a owl:DatatypeProperty ;
+    rdfs:label "has worst value"@en ;
+    rdfs:comment "The least desirable output value when defined; not necessarily the numeric minimum or 0."@en ;
+    rdfs:domain leo:NumericOutput ;
+    rdfs:range xsd:decimal . 
+
+leo:hasMinimumValue a owl:DatatypeProperty ;
+    rdfs:label "has minimum value"@en ;
+    rdfs:comment "A finite lower numeric bound when applicable, independent of whether lower scores are desirable. "@en ;
+    rdfs:domain leo:NumericOutput ;
+    rdfs:range xsd:decimal .
+
+leo:hasMaximumValue a owl:DatatypeProperty ;
+    rdfs:label "has maximum value"@en ;
+    rdfs:comment "A finite upper numeric bound when applicable, independent of whether higher scores are desirable."@en ;
+    rdfs:domain leo:NumericOutput ;
+    rdfs:range xsd:decimal .
+
+# =============================================================================
+# Part 5. Evaluation scope, including context (Domain, Language), tasks, and concerns
+# =============================================================================
+
+# Concepts
+
+leo:EvaluationScope a owl:Class ;
+    rdfs:label "Evaluation scope"@en ;
+    rdfs:comment "The scope of an evaluation."@en .
+
+leo:Context a owl:Class ;
+    rdfs:label "Context"@en ;
+    rdfs:comment "The context of the evaluation scope."@en .
+
+leo:Domain a owl:Class ;
+    rdfs:label "Domain"@en ;
+    rdfs:comment "The domain of the evaluation scope."@en .
+
+leo:Task a owl:Class ;
+    rdfs:label "Task"@en ;
+    rdfs:comment "The task of the evaluation scope."@en .
+
+leo:Concern a owl:Class ;
+    rdfs:label "Concern"@en ;
+    rdfs:comment "The evaluation concern addressed by the evaluation scope."@en .
+
+# Properties
+
+leo:appliedWithinEvaluationScope a owl:ObjectProperty ;
+    rdfs:label "applied in evaluation scope"@en ;
+    rdfs:comment "A metric can be applied within an evaluation scope."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:EvaluationScope .
+
+leo:hasContext a owl:ObjectProperty ;
+    rdfs:label "has context"@en ;
+    rdfs:comment "Identifies the context of an evaluation scope."@en ;
+    rdfs:domain leo:EvaluationScope ;
+    rdfs:range leo:Context .
+
+leo:hasLanguage a owl:ObjectProperty ;
+    rdfs:label "has language"@en ;
+    rdfs:comment "Specifies the language in which an evaluation is done."@en ;
+    rdfs:domain leo:Context ;
+    rdfs:range dcterms:LinguisticSystem ;
+    rdfs:subPropertyOf dcterms:language .
+
+leo:hasDomain a owl:ObjectProperty ;
+    rdfs:label "has domain"@en ;
+    rdfs:comment "Identifies the subject-matter domain of an evaluation."@en ;
+    rdfs:domain leo:Context ;
+    rdfs:range leo:Domain .
+
+leo:hasTask a owl:ObjectProperty ;
+    rdfs:label "has task"@en ;
+    rdfs:comment "Identifies the task of an evaluation scope."@en ;
+    rdfs:domain leo:EvaluationScope ;
+    rdfs:range leo:Task .
+
+leo:hasConcern a owl:ObjectProperty ;
+    rdfs:label "has concern"@en ;
+    rdfs:comment "Identifies an evaluation concern of an evaluation scope."@en ;
+    rdfs:domain leo:EvaluationScope;
+    rdfs:range leo:Concern .
+
+# =============================================================================
+# Part 6. Contextual interpretation guidance regarding output, scope implications and pitfalls
+# =============================================================================
+
+# Concepts
+
+leo:InterpretationGuidance a owl:Class ;
+    rdfs:label "Interpretation guidance"@en ;
+    rdfs:comment "A statement that supports how a metric can be interpreted regarding specified output, scope or pitfalls."@en .
+
+leo:OutputGuidance a owl:Class ;
+    rdfs:label "Output guidance"@en ;
+    rdfs:comment "Guidance for contextual interpretation of a metric's output."@en ;
+    rdfs:subClassOf leo:InterpretationGuidance .
+
+leo:ImplicationGuidance a owl:Class ;
+    rdfs:label "Implication guidance"@en ;
+    rdfs:comment "Guidance for interpreting the implications of a metric for a specified scope (context, task, or concern)."@en ;
+    rdfs:subClassOf leo:InterpretationGuidance .
+
+leo:PitfallGuidance a owl:Class ;
+    rdfs:label "Pitfall guidance"@en ;
+    rdfs:comment "Guidance regarding a common pitfall of interpreting a metric."@en ;
+    rdfs:subClassOf leo:InterpretationGuidance .
+
+# Output Properties
+
+leo:hasOutputGuidance a owl:ObjectProperty ;
+    rdfs:label "has output guidance"@en ;
+    rdfs:comment "Links an output specification to guidance on interpreting that output."@en ;
+    rdfs:domain leo:MetricOutput ;
+    rdfs:range leo:OutputGuidance . 
+
+leo:hasBestScoreInterpretationText a owl:DatatypeProperty ;
+    rdfs:label "has best score interpretation"@en ;
+    rdfs:comment "Interpretation addressing how the best possible score of a metric can be interpreted."@en ;
+    rdfs:domain leo:OutputGuidance ;
+    rdfs:range xsd:string .
+
+leo:hasWorstScoreInterpretationText a owl:DatatypeProperty ;
+    rdfs:label "has worst score interpretation"@en ;
+    rdfs:comment "Interpretation addressing how the worst possible score of a metric can be interpreted."@en ;
+    rdfs:domain leo:OutputGuidance ;
+    rdfs:range xsd:string .
+
+# Implication Properties
+
+leo:hasMetricImplicationGuidance a owl:ObjectProperty ;
+    rdfs:label "has implication guidance"@en ;
+    rdfs:comment "Links a metric to guidance on interpreting its implications."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:ImplicationGuidance .
+
+leo:hasScopeImplicationGuidance a owl:ObjectProperty ;
+    rdfs:label "has scope implication guidance"@en ;
+    rdfs:comment "Links an evaluation scope to guidance on interpreting a metric's implications in that scope."@en ;
+    rdfs:domain leo:EvaluationScope ;
+    rdfs:range leo:ImplicationGuidance .
+
+leo:hasImplicationInterpretation a owl:DatatypeProperty ;
+    rdfs:label "has implication interpretation"@en ;
+    rdfs:comment "Interpreting addressinga metric's implications in an evaluation scope."@en ;
+    rdfs:domain leo:ImplicationGuidance ;
+    rdfs:range xsd:string .
+
+# Pitfall Properties
+
+leo:hasPitfallGuidance a owl:ObjectProperty ;
+    rdfs:label "has pitfall guidance"@en ;
+    rdfs:comment "Links a metric to guidance about a potential pitfall in its interpretation."@en ;
+    rdfs:domain leo:Metric ;
+    rdfs:range leo:PitfallGuidance .
+
+leo:hasPitfallInterpretation a owl:DatatypeProperty ;
+    rdfs:label "has pitfall interpretation"@en ;
+    rdfs:comment "Addressing a pitfall of interpreting a metric."@en ;
+    rdfs:domain leo:PitfallGuidance ;
+    rdfs:range xsd:string .
