@@ -1,4 +1,8 @@
-# LEO: LLM Evaluation Ontology
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/5df18749-049e-40fb-81d4-23836434d1bb" width="250" alt="LEO logo">
+</p>
+
+# LEO: LLM Evaluation Ontology 
 
 **LEO (LLM Evaluation Ontology)** is an OWL ontology for the structured description of Large Language Model (LLM) evaluation metrics.
 
