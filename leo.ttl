@@ -24,7 +24,7 @@
     dcterms:creator "Mara Spadon"@en ; 
     dcterms:issued "2026-12-09"^^xsd:date ;
     dcterms:created "2026-12-09"^^xsd:date ; 
-    dcterms:modified "2026-12-11"^^xsd:date ;
+    dcterms:modified "2026-12-14"^^xsd:date ;
     dcterms:publisher "TNO"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:bibliographicCitation "LEO: An Ontology for Large Language Model Evaluation Metrics"@en ;
@@ -96,7 +96,8 @@ leo:publishedOn a owl:DatatypeProperty ;
     rdfs:subPropertyOf dcterms:issued ;
     rdfs:label "published on"@en ;
     rdfs:comment "The date on which a source was published."@en ;
-    rdfs:domain leo:PublishedSource .
+    rdfs:domain leo:PublishedSource ;
+    rdfs:range rdfs:Literal .
 
 leo:hasSource a owl:ObjectProperty ;
     rdfs:label "has source"@en ;
