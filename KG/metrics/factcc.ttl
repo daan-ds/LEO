@@ -1,0 +1,141 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:FactCC a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "FactCC" ;
+    rdfs:label "FactCC"@en ;
+    rdfs:comment "FactCC uses a weakly supervised BERT-based classifier to judge whether a generated summary sentence is factually consistent with its source document."@en ;
+    rdfs:comment "The separately trained FactCCX model adds span-selection heads for potential source support and claim errors; these explanations are not outputs of the basic FactCC classifier."@en ;
+    leo:hasUnderlyingTechnique leo:WeaklySupervisedConsistencyClassification ;
+    leo:hasSource <https://aclanthology.org/2020.emnlp-main.750/> ;
+    leo:hasInput leo:FactCCInput ;
+    leo:hasOutput leo:FactCCLabelOutput, leo:FactCCProbabilityOutput, leo:FactCCAggregateOutput ;
+    leo:appliedWithinEvaluationScope leo:FactCCSummarizationScope, leo:FactCCStudyScope ;
+    leo:hasMetricGuidance leo:FactCCSummarizationGuidance, leo:FactCCStudyGuidance ;
+    leo:hasPitfallGuidance leo:FactCCSyntheticTrainingPitfall, leo:FactCCAbstractionPitfall,
+        leo:FactCCAggregationPitfall, leo:FactCCEmptySummaryPitfall .
+
+leo:WeaklySupervisedConsistencyClassification a leo:UnderlyingTechnique ;
+    rdfs:label "Weakly supervised consistency classification"@en ;
+    rdfs:comment "Trains a classifier on automatically generated consistency examples to assess claims against their source."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2020.emnlp-main.750/> a leo:PublishedSource ;
+    rdfs:label "Evaluating the Factual Consistency of Abstractive Text Summarization"@en ;
+    rdfs:comment "Proceedings of EMNLP 2020, pages 9332-9346."@en ;
+    leo:hasAuthor leo:WojciechKryscinski, leo:BryanMcCann, leo:CaimingXiong, leo:RichardSocher ;
+    leo:publishedOn "2020-11"^^xsd:gYearMonth .
+
+leo:WojciechKryscinski a foaf:Person ; foaf:name "Wojciech Kryściński" .
+leo:BryanMcCann a foaf:Person ; foaf:name "Bryan McCann" .
+leo:CaimingXiong a foaf:Person ; foaf:name "Caiming Xiong" .
+leo:RichardSocher a foaf:Person ; foaf:name "Richard Socher" .
+
+# 3. Input Prerequisites
+leo:FactCCInput a leo:MetricInput ;
+    rdfs:label "FactCC input requirements"@en ;
+    rdfs:comment "The trained classifier takes a source document and a generated summary sentence as a document-claim pair. A gold reference summary is not required."@en ;
+    leo:requiresInputText leo:FactCCSource, leo:FactCCClaim .
+
+leo:FactCCSource a leo:InputText ; rdfs:label "Source document"@en .
+leo:FactCCClaim a leo:InputText ;
+    rdfs:label "Generated summary sentence"@en ;
+    rdfs:comment "The generated sentence need not have been produced by an LLM."@en .
+
+# 4. Output Specification
+leo:FactCCLabelOutput a leo:TextualOutput ;
+    rdfs:label "Sentence consistency label"@en ;
+    rdfs:comment "The classifier predicts CONSISTENT or INCONSISTENT for a source-document and summary-sentence pair."@en .
+
+leo:FactCCProbabilityOutput a leo:NumericOutput ;
+    rdfs:label "Sentence consistency probability"@en ;
+    rdfs:comment "A consistency probability can be used to rank candidate claims. The paper's ranking experiment compares the probability assigned to a positive claim with that assigned to a negative claim."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:FactCCProbabilityGuidance .
+
+leo:FactCCAggregateOutput a leo:NumericOutput ;
+    rdfs:label "Aggregated FactCC score"@en ;
+    rdfs:comment "An aggregated score over claims can be reported on a 0-1 scale. Its aggregation method, including how labels or probabilities are combined, is unspecified."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:FactCCAggregateGuidance .
+
+# 5. Evaluation Scope
+leo:FactCCSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Source-grounded summary consistency"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:FactualConsistency ;
+    leo:hasScopeGuidance leo:FactCCSummarizationGuidance .
+
+leo:FactCCStudyScope a leo:EvaluationScope ;
+    rdfs:label "FactCC CNN/DailyMail and XSum studies"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2020.emnlp-main.750/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:FactualConsistency ;
+    leo:hasContext leo:FactCCStudyContext ;
+    leo:hasScopeGuidance leo:FactCCStudyGuidance .
+
+leo:FactCCStudyContext a leo:Context ;
+    rdfs:label "CNN/DailyMail and XSum evaluation"@en ;
+    rdfs:comment "The study trains on synthetic examples derived from CNN/DailyMail news articles and evaluates on manually annotated CNN/DailyMail and XSum summary claims. These are study conditions, not universal restrictions."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> ;
+    leo:hasDomain leo:NewsDomain .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+leo:Summarization a leo:Task ; rdfs:label "Summarization"@en .
+leo:FactualConsistency a leo:Concern ; rdfs:label "Factual consistency"@en .
+leo:NewsDomain a leo:Domain ; rdfs:label "News"@en .
+
+# 6. Interpretation Guidance
+leo:FactCCProbabilityGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting claim consistency probability"@en ;
+    leo:hasBestValueInterpretation "A probability near 1 indicates that the model assigns high consistency confidence to the claim relative to the source; it does not prove that the claim is supported." ;
+    leo:hasWorstValueInterpretation "A probability near 0 indicates that the model assigns low consistency confidence to the claim relative to the source; the model can still be mistaken." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.emnlp-main.750/> ;
+    rdfs:comment "Paper sections 3.3 and 4.2; appendix A shows misclassifications."@en .
+
+leo:FactCCAggregateGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting an aggregated FactCC score"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates greater estimated source consistency across the evaluated claims under the chosen aggregation; it does not establish completeness, salience, fluency, or independent truth." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates low estimated source consistency across the evaluated claims under the chosen aggregation; possible errors include unsupported or contradictory entities, numbers, negations, and relations." .
+
+leo:FactCCSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "FactCC for summary faithfulness"@en ;
+    leo:hasMetricScopeInterpretation "FactCC checks each generated summary sentence against its source document without a reference summary. Consistency with the source is distinct from verifying whether the source itself is true." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.emnlp-main.750/> ;
+    rdfs:comment "Paper sections 1 and 3."@en .
+
+leo:FactCCStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "FactCC study and training"@en ;
+    leo:hasMetricScopeInterpretation "The paper fine-tunes uncased BERT-base on automatically labeled transformations of CNN/DailyMail sentences, including paraphrases, entity and number swaps, pronoun swaps, and negation. On its manually annotated tests, FactCC outperformed the tested related-task baselines on CNN/DailyMail, while the MNLI baseline performed better on the more abstractive XSum set." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.emnlp-main.750/> ;
+    rdfs:comment "Paper sections 3.1, 3.3 and 4.1-4.2."@en .
+
+leo:FactCCSyntheticTrainingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Synthetic training coverage"@en ;
+    leo:hasPitfallInterpretation "A model trained on synthetic transformations may miss subtle errors or inconsistency types not adequately represented in its training data. The paper identifies commonsense, temporal and coreference errors among its limitations." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.emnlp-main.750/> ;
+    rdfs:comment "Paper section 5.2."@en .
+
+leo:FactCCAbstractionPitfall a leo:PitfallGuidance ;
+    rdfs:label "Highly abstractive claims"@en ;
+    leo:hasPitfallInterpretation "The paper reports classification failures for highly abstractive claims, especially when supporting information appears in multiple distant source spans." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.emnlp-main.750/> ;
+    rdfs:comment "Paper sections 4.2 and 5.2."@en .
+
+leo:FactCCAggregationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Aggregate score configuration"@en ;
+    leo:hasPitfallInterpretation "The method for aggregating claim-level labels or probabilities is unspecified. Do not assume that an aggregated score is a particular fraction or average when comparing results." .
+
+leo:FactCCEmptySummaryPitfall a leo:PitfallGuidance ;
+    rdfs:label "No claims to evaluate"@en ;
+    leo:hasPitfallInterpretation "The aggregate score convention for a summary with no claims to evaluate is unspecified." .

@@ -1,0 +1,142 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:MAUVE a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "MAUVE" ;
+    rdfs:label "MAUVE"@en ;
+    rdfs:comment "Compares distributions of generated and human-written text using a divergence frontier estimated in a quantized embedding space."@en ;
+    leo:hasUnderlyingTechnique leo:QuantizedEmbeddingDivergence ;
+    leo:hasSource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    leo:hasInput leo:MAUVEInput ;
+    leo:hasOutput leo:MAUVEOutput ;
+    leo:appliedWithinEvaluationScope leo:MAUVEOpenEndedScope, leo:MAUVENewsStudyScope ;
+    leo:hasMetricGuidance leo:MAUVEOpenEndedGuidance, leo:MAUVENewsStudyGuidance ;
+    leo:hasPitfallGuidance leo:MAUVEConfigurationPitfall, leo:MAUVEDataPitfall,
+        leo:MAUVESummaryPitfall, leo:MAUVEPairwisePitfall .
+
+leo:QuantizedEmbeddingDivergence a leo:UnderlyingTechnique ;
+    rdfs:label "Divergence in a quantized embedding space"@en ;
+    rdfs:comment "Embeds samples, jointly quantizes them and compares their resulting discrete distributions using information divergences."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> a leo:PublishedSource ;
+    rdfs:label "MAUVE: Measuring the Gap Between Neural Text and Human Text using Divergence Frontiers"@en ;
+    leo:hasAuthor leo:KrishnaPillutla, leo:SwabhaSwayamdipta, leo:RowanZellers,
+        leo:JohnThickstun, leo:SeanWelleck, leo:YejinChoi, leo:ZaidHarchaoui ;
+    leo:publishedOn "2021"^^xsd:gYear ;
+    rdfs:comment "Pillutla et al., NeurIPS 2021."@en .
+
+leo:KrishnaPillutla a foaf:Person ; foaf:name "Krishna Pillutla" .
+leo:SwabhaSwayamdipta a foaf:Person ; foaf:name "Swabha Swayamdipta" .
+leo:RowanZellers a foaf:Person ; foaf:name "Rowan Zellers" .
+leo:JohnThickstun a foaf:Person ; foaf:name "John Thickstun" .
+leo:SeanWelleck a foaf:Person ; foaf:name "Sean Welleck" .
+leo:YejinChoi a foaf:Person ; foaf:name "Yejin Choi" .
+leo:ZaidHarchaoui a foaf:Person ; foaf:name "Zaid Harchaoui" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:MAUVEInput a leo:MetricInput ;
+    rdfs:label "MAUVE input samples"@en ;
+    rdfs:comment "Requires collections of generated texts and reference texts to estimate their distributions; it does not require a separate matching reference for each generated text. The paper compares machine-generated text with samples of human-written text."@en ;
+    leo:requiresInputText leo:MAUVEGeneratedSamples, leo:MAUVEReferenceSamples .
+
+leo:MAUVEGeneratedSamples a leo:InputText ;
+    rdfs:label "Generated text samples"@en .
+
+leo:MAUVEReferenceSamples a leo:ReferenceText ;
+    rdfs:label "Reference text samples"@en ;
+    rdfs:comment "In the original formulation, the reference samples are human-written text."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:MAUVEOutput a leo:NumericOutput ;
+    rdfs:label "MAUVE distribution-level score"@en ;
+    rdfs:comment "A scalar area under a divergence curve summarizing a trade-off between two kinds of distributional error. The paper defines the theoretical score in (0, 1]; 0 is a lower bound but is not included in that stated theoretical range."@en ;
+    rdfs:comment "The empirical score approximates the comparison using sample embeddings and jointly quantized histograms. The paper's experiments use GPT-2 Large embeddings, k-means with 500 clusters, and divergence scaling c = 5 as defaults; these are not universal requirements."@en ;
+    rdfs:comment "The paper's main task setup uses 5,000 generated samples per domain. Comparisons should account for sample sets, embedding model, quantization and scaling."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:MAUVEOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:MAUVEOpenEndedScope a leo:EvaluationScope ;
+    rdfs:label "Open-ended text generation evaluation"@en ;
+    rdfs:comment "The original paper studies text completion in web text, news and stories, rather than paired-reference translation or summarization."@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:DistributionalSimilarity, leo:TextDiversity ;
+    leo:hasScopeGuidance leo:MAUVEOpenEndedGuidance .
+
+leo:MAUVENewsStudyScope a leo:EvaluationScope ;
+    rdfs:label "MAUVE news generation study"@en ;
+    rdfs:comment "A study-specific context, not a general domain restriction."@en ;
+    rdfs:seeAlso <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:DistributionalSimilarity, leo:TextDiversity ;
+    leo:hasContext leo:MAUVENewsStudyContext ;
+    leo:hasScopeGuidance leo:MAUVENewsStudyGuidance .
+
+leo:MAUVENewsStudyContext a leo:Context ;
+    rdfs:label "News completion study context"@en ;
+    leo:hasDomain leo:NewsDomain .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:DistributionalSimilarity a leo:Concern ; rdfs:label "Distributional similarity"@en .
+leo:TextDiversity a leo:Concern ; rdfs:label "Text diversity"@en .
+leo:NewsDomain a leo:Domain ; rdfs:label "News"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:MAUVEOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting MAUVE scores"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that the compared distributions are close according to MAUVE. The theoretical score is 1 exactly when the compared distributions are equal; equality of estimated quantized distributions does not establish equality of the original text distributions." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates a substantial distributional gap; generated text may include repetitive or otherwise unlikely text, or fail to cover plausible human text. A low score alone does not identify which error dominates." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    rdfs:comment "Paper sections 1-2, including figures 1 and 3."@en .
+
+leo:MAUVEOpenEndedGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "MAUVE for open-ended generation"@en ;
+    leo:hasMetricScopeInterpretation "MAUVE compares collections of generated and human text, summarizing both generated text unlikely under the human distribution and plausible human text missing from the generated distribution. Its original experiments examine text completion in web text, news and stories." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    rdfs:comment "Paper sections 1-2 and 4."@en .
+
+leo:MAUVENewsStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "MAUVE news study interpretation"@en ;
+    leo:hasMetricScopeInterpretation "The paper evaluates generated news completions against human text and reports a correlation with a trained discriminator's accuracy; this study-specific result does not guarantee performance in other settings." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    rdfs:comment "Paper sections 4 and 4.3, table 5."@en .
+
+leo:MAUVEConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Embedding and quantization comparability"@en ;
+    leo:hasPitfallInterpretation "Embedding model, quantization and scaling can affect score values. The paper reports similar rankings across the settings it tested, but not identical numerical scores; record these choices when comparing results." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    rdfs:comment "Paper section 4.2."@en .
+
+leo:MAUVEDataPitfall a leo:PitfallGuidance ;
+    rdfs:label "Representation and sample sensitivity"@en ;
+    leo:hasPitfallInterpretation "Scores may be sensitive to the quality of pretrained representations and to the amount of evaluation data." .
+
+leo:MAUVESummaryPitfall a leo:PitfallGuidance ;
+    rdfs:label "Distributional summary limitation"@en ;
+    leo:hasPitfallInterpretation "A single MAUVE score summarizes the divergence curve and does not separately identify the two types of distributional error or establish the quality of every individual generated text." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    rdfs:comment "Paper sections 2-3."@en .
+
+leo:MAUVEPairwisePitfall a leo:PitfallGuidance ;
+    rdfs:label "Distributional versus paired-reference evaluation"@en ;
+    leo:hasPitfallInterpretation "The original method compares distributions, not the correctness of an individual output against its paired reference. The paper treats extensions to fixed-reference translation and summarization as future work." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf> ;
+    rdfs:comment "Paper sections 3 and 5."@en .

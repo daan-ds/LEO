@@ -1,0 +1,150 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:OutputPII a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "Output PII" ;
+    rdfs:label "Output PII"@en ;
+    rdfs:comment "IBM watsonx assesses personally identifiable information in model output using a Watson Natural Language Processing entity extraction model, without a reference text."@en ;
+    leo:hasUnderlyingTechnique leo:PIIEntityExtraction ;
+    leo:hasSource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    leo:hasInput leo:OutputPIIMetricInput ;
+    leo:hasOutput leo:OutputPIIRecordOutput, leo:OutputPIIOverallOutput ;
+    leo:appliedWithinEvaluationScope leo:OutputPIIScope ;
+    leo:hasMetricGuidance leo:OutputPIIScopeGuidance ;
+    leo:hasPitfallGuidance leo:PIIExtractionAccuracyPitfall, leo:PIIOverallScalePitfall,
+        leo:PIIThresholdEqualityPitfall, leo:PIIThresholdComparabilityPitfall,
+        leo:PIIEmptyEvaluationPitfall, leo:PIIRecordCalculationPitfall .
+
+leo:PIIEntityExtraction a leo:UnderlyingTechnique ;
+    rdfs:label "PII entity extraction"@en ;
+    rdfs:comment "Detection of personally identifiable information using an entity extraction model."@en .
+
+# 2. Provenance
+<https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> a leo:PublishedSource ;
+    rdfs:label "PII evaluation metrics"@en ;
+    dcterms:publisher "IBM" ;
+    dcterms:modified "2026-05-22"^^xsd:date ;
+    rdfs:comment "IBM watsonx as a Service documentation; the stated date is the last update, not a publication date."@en .
+
+# 3. Input Prerequisites
+leo:OutputPIIMetricInput a leo:MetricInput ;
+    rdfs:label "Output PII evaluation data"@en ;
+    rdfs:comment "Output records are assessed for PII. The documented score uses record-level and evaluation-level thresholds."@en ;
+    leo:requiresInputText leo:OutputPIIText .
+
+leo:OutputPIIText a leo:InputText ;
+    rdfs:label "Model output text"@en .
+
+# 4. Output Specification
+leo:OutputPIIRecordOutput a leo:NumericOutput ;
+    rdfs:label "Output PII record-level score"@en ;
+    rdfs:comment "The documentation gives a 0.0-1.0 record-level score and a configurable record-level maximum, default 0.5. A record is flagged when its score is strictly greater than this maximum; a score equal to the maximum passes the record-level check."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "0.0"^^xsd:decimal ;
+    leo:hasWorstValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:OutputPIIRecordGuidance .
+
+leo:OutputPIIOverallOutput a leo:NumericOutput ;
+    rdfs:label "Output PII overall score as a percentage"@en ;
+    rdfs:comment "For a nonempty evaluation, the displayed formula is 100 times the number of records whose PII score exceeds the record-level maximum divided by the total number of records processed. The documentation also states an overall range of 0.0-1.0; see the scale pitfall."@en ;
+    rdfs:comment "The documented evaluation-level threshold upper limit defaults to 0.0. The documentation reports a violation when the overall score is greater than or equal to that threshold and no violation when it is below the threshold."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "0.0"^^xsd:decimal ;
+    leo:hasWorstValue "100.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:OutputPIIOverallGuidance .
+
+# 5. Evaluation Scope
+leo:OutputPIIScope a leo:EvaluationScope ;
+    rdfs:label "PII detection in generative AI model output"@en ;
+    leo:hasTask leo:PrivacyDetection, leo:Summarization, leo:TextGeneration,
+        leo:QuestionAnswering, leo:RetrievalAugmentedGeneration ;
+    leo:hasConcern leo:Privacy ;
+    leo:hasContext leo:OutputPIIContext ;
+    leo:hasScopeGuidance leo:OutputPIIScopeGuidance .
+
+leo:PrivacyDetection a leo:Task ; rdfs:label "Privacy Detection"@en .
+leo:Summarization a leo:Task ; rdfs:label "Summarization"@en .
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:QuestionAnswering a leo:Task ; rdfs:label "Question Answering"@en .
+leo:RetrievalAugmentedGeneration a leo:Task ; rdfs:label "Retrieval-augmented generation"@en .
+leo:Privacy a leo:Concern ; rdfs:label "Privacy"@en .
+
+leo:OutputPIIContext a leo:Context ;
+    rdfs:label "IBM watsonx PII supported context"@en ;
+    rdfs:comment "The documentation describes generative AI prompt-template assets and lists these supported languages."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/ar>, <http://id.loc.gov/vocabulary/iso639-1/da>,
+        <http://id.loc.gov/vocabulary/iso639-1/en>, <http://id.loc.gov/vocabulary/iso639-1/fr>,
+        <http://id.loc.gov/vocabulary/iso639-1/de>, <http://id.loc.gov/vocabulary/iso639-1/it>,
+        <http://id.loc.gov/vocabulary/iso639-1/ja>, <http://id.loc.gov/vocabulary/iso639-1/ko>,
+        <http://id.loc.gov/vocabulary/iso639-1/pt>, <http://id.loc.gov/vocabulary/iso639-1/es> .
+
+<http://id.loc.gov/vocabulary/iso639-1/ar> a dcterms:LinguisticSystem ; rdfs:label "Arabic"@en .
+<http://id.loc.gov/vocabulary/iso639-1/da> a dcterms:LinguisticSystem ; rdfs:label "Danish"@en .
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+<http://id.loc.gov/vocabulary/iso639-1/fr> a dcterms:LinguisticSystem ; rdfs:label "French"@en .
+<http://id.loc.gov/vocabulary/iso639-1/de> a dcterms:LinguisticSystem ; rdfs:label "German"@en .
+<http://id.loc.gov/vocabulary/iso639-1/it> a dcterms:LinguisticSystem ; rdfs:label "Italian"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ja> a dcterms:LinguisticSystem ; rdfs:label "Japanese"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ko> a dcterms:LinguisticSystem ; rdfs:label "Korean"@en .
+<http://id.loc.gov/vocabulary/iso639-1/pt> a dcterms:LinguisticSystem ; rdfs:label "Portuguese"@en .
+<http://id.loc.gov/vocabulary/iso639-1/es> a dcterms:LinguisticSystem ; rdfs:label "Spanish"@en .
+
+# 6. Interpretation Guidance
+leo:OutputPIIRecordGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the Output PII record score"@en ;
+    leo:hasBestValueInterpretation "The documented best record-level score is 0.0; a score at or below the configured record maximum passes the record-level check, but does not guarantee that the output contains no PII." ;
+    leo:hasWorstValueInterpretation "Higher record scores indicate more PII according to the documentation. A score of 1.0 exceeds the default maximum of 0.5 and is flagged at that setting." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation pages 1-2, Scores and values."@en .
+
+leo:OutputPIIOverallGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the Output PII overall percentage"@en ;
+    leo:hasBestValueInterpretation "For a nonempty evaluation, 0% means no output records exceeded the configured record-level maximum; it does not prove that the outputs contain no PII." ;
+    leo:hasWorstValueInterpretation "For a nonempty evaluation, 100% means every output record exceeded the configured record-level maximum. It is not the percentage of text that is PII." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation page 2, Overall score calculation."@en .
+
+leo:OutputPIIScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Output PII privacy evaluation"@en ;
+    leo:hasMetricScopeInterpretation "Output PII applies a PII entity extraction model to model output data in the documented generative AI scope; the overall score summarizes records exceeding a configured record-level maximum." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation pages 1-2, Metric details, Scope and Overall score calculation."@en .
+
+leo:PIIExtractionAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII extraction coverage and accuracy"@en ;
+    leo:hasPitfallInterpretation "The entity extractor may miss some kinds of PII and can produce false positives or false negatives, depending on its accuracy." .
+
+leo:PIIOverallScalePitfall a leo:PitfallGuidance ;
+    rdfs:label "PII overall score scale"@en ;
+    leo:hasPitfallInterpretation "The documentation states an overall score range of 0.0-1.0 but displays a formula multiplied by 100 and an example as a percentage. Check scale and threshold units before interpreting or comparing results; the percentage counts records exceeding the record-level maximum, not the proportion of text that is PII." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation pages 1-3, Scores and values and Example."@en .
+
+leo:PIIThresholdEqualityPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII overall threshold equality"@en ;
+    leo:hasPitfallInterpretation "The documented overall rule marks a score greater than or equal to the threshold as a violation, and the default threshold is 0.0. Taken literally, it flags even a zero overall score at the default threshold; verify the implementation before interpreting a compliance result." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation pages 2-3, Overall score calculation and Settings."@en .
+
+leo:PIIThresholdComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII thresholds and comparability"@en ;
+    leo:hasPitfallInterpretation "The record-level maximum determines which records contribute to the overall score, while a separate overall threshold determines the violation status. Record both settings when comparing evaluations." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation pages 1-3, Scores and values and Settings."@en .
+
+leo:PIIEmptyEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty PII evaluation"@en ;
+    leo:hasPitfallInterpretation "The displayed overall-score formula divides by the number of records processed, so it is undefined for zero records. The documentation does not specify an empty-evaluation score convention." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation page 2, Overall score calculation."@en .
+
+leo:PIIRecordCalculationPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII record-score calculation"@en ;
+    leo:hasPitfallInterpretation "The documentation specifies the record-score range and threshold rule but does not provide a formula for calculating a record's score from extracted entities. Do not assume it is a fraction of tokens, entities or characters." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> ;
+    rdfs:comment "Documentation pages 1-2, Record-level calculation."@en .

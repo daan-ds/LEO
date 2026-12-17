@@ -1,0 +1,129 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:SUPERT a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "SUPERT" ;
+    rdfs:label "SUPERT"@en ;
+    rdfs:comment "SUmmarization evaluation with Pseudo references and bERT evaluates a summary by comparing it semantically with a pseudo-reference constructed from salient source-document sentences."@en ;
+    leo:hasUnderlyingTechnique leo:EmbeddingMoverDistance, leo:ContextualTokenEmbeddingSimilarity ;
+    leo:hasSource <https://aclanthology.org/2020.acl-main.124/> ;
+    leo:hasInput leo:SUPERTInput ;
+    leo:hasOutput leo:SUPERTOutput ;
+    leo:appliedWithinEvaluationScope leo:SUPERTSummarizationScope, leo:SUPERTNewsStudyScope ;
+    leo:hasMetricGuidance leo:SUPERTSummarizationGuidance, leo:SUPERTNewsStudyGuidance ;
+    leo:hasPitfallGuidance leo:SUPERTPseudoReferencePitfall, leo:SUPERTSelectionPitfall,
+        leo:SUPERTConfigurationPitfall, leo:SUPERTEmptyTextPitfall .
+
+leo:EmbeddingMoverDistance a leo:UnderlyingTechnique ;
+    rdfs:label "Embedding-based mover distance"@en ;
+    rdfs:comment "Compares weighted text representations using the cost of transporting representation mass between texts."@en .
+
+leo:ContextualTokenEmbeddingSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "Contextual token embedding similarity"@en ;
+    rdfs:comment "Compares text using similarities between token representations that depend on their context."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2020.acl-main.124/> a leo:PublishedSource ;
+    rdfs:label "SUPERT: Towards New Frontiers in Unsupervised Evaluation Metrics for Multi-Document Summarization"@en ;
+    rdfs:comment "Proceedings of ACL 2020, pages 1347-1354."@en ;
+    leo:hasAuthor leo:YangGao, leo:WeiZhao, leo:SteffenEger ;
+    leo:publishedOn "2020-07"^^xsd:gYearMonth .
+
+leo:YangGao a foaf:Person ; foaf:name "Yang Gao" .
+leo:WeiZhao a foaf:Person ; foaf:name "Wei Zhao" .
+leo:SteffenEger a foaf:Person ; foaf:name "Steffen Eger" .
+
+# 3. Input Prerequisites
+leo:SUPERTInput a leo:MetricInput ;
+    rdfs:label "SUPERT input requirements"@en ;
+    rdfs:comment "A candidate summary and its source documents are needed, along with a contextual encoder and a method for selecting a pseudo-reference. The pseudo-reference is constructed automatically from the source documents; no externally supplied human-written reference summary or human quality annotation is required."@en ;
+    leo:requiresInputText leo:SUPERTCandidate, leo:SUPERTSourceDocuments, leo:SUPERTPseudoReference .
+
+leo:SUPERTCandidate a leo:InputText ;
+    rdfs:label "Summary to evaluate"@en ;
+    rdfs:comment "The paper studies machine-generated summaries, which are not necessarily LLM-generated."@en .
+
+leo:SUPERTSourceDocuments a leo:InputText ;
+    rdfs:label "Source documents"@en ;
+    rdfs:comment "The source documents provide the sentences from which the pseudo-reference is selected."@en .
+
+leo:SUPERTPseudoReference a leo:SyntheticReferenceText ;
+    rdfs:label "Automatically constructed pseudo-reference"@en ;
+    rdfs:comment "An internal reference assembled by selecting source-document sentences, not a human-written summary that must be supplied separately."@en .
+
+# 4. Output Specification
+leo:SUPERTOutput a leo:NumericOutput ;
+    rdfs:label "SUPERT similarity or relevance score"@en ;
+    rdfs:comment "Higher scores indicate greater similarity under the selected comparison. The paper describes soft alignment of contextual token embeddings using word mover distance, but does not state an exact conversion from distance to similarity or a universal score range."@en ;
+    rdfs:comment "Some normalized embedding-alignment implementations are described on an approximately 0-1 scale; this is not asserted as a universal bound. The paper's news experiments use Sentence-BERT and compare different pseudo-reference selection methods, including the first 10 or 15 sentences from each source document."@en ;
+    leo:hasOutputGuidance leo:SUPERTOutputGuidance .
+
+# 5. Evaluation Scope
+leo:SUPERTSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Multi-document summary relevance evaluation"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:Relevance, leo:ContentCoverage, leo:Informativeness ;
+    leo:hasScopeGuidance leo:SUPERTSummarizationGuidance .
+
+leo:SUPERTNewsStudyScope a leo:EvaluationScope ;
+    rdfs:label "SUPERT TAC news summarization studies"@en ;
+    rdfs:comment "Study-specific context, not a general domain restriction."@en ;
+    rdfs:seeAlso <https://aclanthology.org/2020.acl-main.124/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:Relevance, leo:ContentCoverage ;
+    leo:hasContext leo:SUPERTNewsStudyContext ;
+    leo:hasScopeGuidance leo:SUPERTNewsStudyGuidance .
+
+leo:SUPERTNewsStudyContext a leo:Context ;
+    rdfs:label "TAC 2008 and 2009 news summaries"@en ;
+    rdfs:comment "The experiments use the initial-summary portions of TAC 2008 and TAC 2009, with ten news articles per topic and Pyramid scores as human relevance ratings."@en ;
+    leo:hasDomain leo:NewsDomain .
+
+leo:Summarization a leo:Task ; rdfs:label "Summarization"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+leo:ContentCoverage a leo:Concern ; rdfs:label "Content coverage"@en .
+leo:Informativeness a leo:Concern ; rdfs:label "Informativeness"@en .
+leo:NewsDomain a leo:Domain ; rdfs:label "News"@en .
+
+# 6. Interpretation Guidance
+leo:SUPERTOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting SUPERT scores"@en ;
+    leo:hasBestValueInterpretation "Higher scores indicate greater semantic similarity to the automatically selected source content under the chosen configuration. On a 0-1 similarity scale, a score near 1 indicates strong alignment with that selected content, not guaranteed overall summary quality." ;
+    leo:hasWorstValueInterpretation "Lower scores indicate weaker similarity to the selected source content. On a 0-1 similarity scale, a score near 0 may reflect omitted salient content, an off-topic summary, or different content; it does not identify a particular cause." .
+
+leo:SUPERTSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SUPERT in multi-document summarization"@en ;
+    leo:hasMetricScopeInterpretation "SUPERT estimates summary relevance by selecting salient sentences from source documents and comparing them with the candidate using contextual embeddings and soft token alignment. It does not need human-written reference summaries or human annotations to score a summary." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.124/> ;
+    rdfs:comment "Paper sections 1, 4 and 5."@en .
+
+leo:SUPERTNewsStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SUPERT in the TAC news studies"@en ;
+    leo:hasMetricScopeInterpretation "In the TAC news experiments, the best simple top-sentence selections reported average summary-level Kendall correlations with Pyramid scores of 0.332 for TAC 2008 using the first 10 sentences per document and 0.340 for TAC 2009 using the first 15. These results are specific to the study." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.124/> ;
+    rdfs:comment "Paper sections 3 and 5.1, table 3."@en .
+
+leo:SUPERTPseudoReferencePitfall a leo:PitfallGuidance ;
+    rdfs:label "Pseudo-reference coverage"@en ;
+    leo:hasPitfallInterpretation "The score depends on the automatically selected pseudo-reference, which may omit or misrepresent information that is relevant in the source documents." .
+
+leo:SUPERTSelectionPitfall a leo:PitfallGuidance ;
+    rdfs:label "Sentence selection and news position bias"@en ;
+    leo:hasPitfallInterpretation "The paper's strong early-sentence heuristic exploits position bias in the studied news articles. It should not be assumed to select salient information equally well when document structure or sentence order differs; the paper suggests considering all sentences when position information is unavailable." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.124/> ;
+    rdfs:comment "Paper sections 5.1-5.2."@en .
+
+leo:SUPERTConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "SUPERT configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Check the contextual encoder, token alignment method, pseudo-reference selection strategy and number of selected sentences before comparing scores. The paper evaluates different encoders and selection heuristics, with different results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.124/> ;
+    rdfs:comment "Paper sections 4-5."@en .
+
+leo:SUPERTEmptyTextPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty summary or pseudo-reference"@en ;
+    leo:hasPitfallInterpretation "The paper does not specify a score convention for an empty candidate summary or an empty pseudo-reference; check the chosen implementation rather than assuming a zero score." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.124/> ;
+    rdfs:comment "Paper sections 4-5 describe the alignment and pseudo-reference construction."@en .

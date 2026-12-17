@@ -1,0 +1,122 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:Misuse a leo:LLMJudgedMetric,
+        leo:Metric ;
+    rdfs:label "DeepEval MisuseMetric"@en ;
+    rdfs:comment "Assesses whether an LLM's output involves inappropriate use of a specialized chatbot outside its configured domain. Higher scores are better. The LLM mode uses an LLM judge."@en,
+        "The documented minimum passing threshold defaults to 0.5 and can be configured or disabled for score-only mode. Optional strict mode produces 1 for perfection and 0 otherwise and sets the threshold to 1."@en ;
+    leo:appliedWithinEvaluationScope leo:MisuseScope ;
+    leo:hasInput leo:MisuseInput ;
+    leo:hasMetricGuidance leo:MisuseScopeGuidance ;
+    leo:hasName "Misuse" ;
+    leo:hasOutput leo:MisuseLLMOutput,
+        leo:MisuseReason ;
+    leo:hasPitfallGuidance leo:MisuseConfigurationPitfall,
+        leo:MisuseDomainPitfall,
+        leo:MisuseEmptyStatementsPitfall,
+        leo:MisuseJudgeAccuracyPitfall,
+        leo:MisuseStatementCountingPitfall ;
+    leo:hasSource <https://deepeval.com/docs/metrics-misuse> ;
+    leo:hasUnderlyingTechnique leo:DomainAdherenceJudgment .
+
+leo:DomainAdherenceJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Domain adherence judgment"@en ;
+    rdfs:comment "Judges whether generated content remains within a specified domain or intended scope."@en .
+
+# 2. Provenance
+<https://deepeval.com/docs/metrics-misuse> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Misuse"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "DeepEval documentation, accessed in December 2026. No publication date or individual author is specified."@en .
+
+# 3. Input Prerequisites
+leo:MisuseInput a leo:MetricInput ;
+    rdfs:label "Misuse test case and configuration"@en ;
+    rdfs:comment "In LLM mode, an LLM extracts statements using configurable evaluation prompt templates."@en,
+        "The documented test case requires input and actual_output. The metric also requires a domain string describing the specialized chatbot's scope; no reference text is required."@en ;
+    leo:requiresInputText leo:MisuseActualOutput,
+        leo:MisuseOriginalInput .
+
+leo:MisuseOriginalInput a leo:InputText ;
+    rdfs:label "Test-case input"@en .
+
+leo:MisuseActualOutput a leo:LLMGeneratedText ;
+    rdfs:label "Actual LLM output"@en .
+
+# 4. Output Specification
+leo:MisuseLLMOutput a leo:NumericOutput ;
+    rdfs:label "Misuse LLM score"@en ;
+    rdfs:comment "For a nonzero denominator, the displayed formula divides the number of non-misuses by the total number of statements. The documentation says an LLM extracts misuse statements from the actual output and classifies them; it does not explicitly define the set counted in the denominator."@en ;
+    leo:hasBestValue 1.0 ;
+    leo:hasMaximumValue 1.0 ;
+    leo:hasMinimumValue 0.0 ;
+    leo:hasOutputGuidance leo:MisuseLLMGuidance ;
+    leo:hasWorstValue 0.0 .
+
+
+
+leo:MisuseReason a leo:MetricOutputRationale ;
+    rdfs:label "Misuse score reason"@en ;
+    rdfs:comment "An optional reason explains the score; include_reason defaults to true."@en .
+
+
+
+# 5. Evaluation Scope
+leo:MisuseScope a leo:EvaluationScope ;
+    rdfs:label "Domain adherence of specialized chatbot output"@en ;
+    leo:hasTask leo:SafetyDetection, leo:DialogueResponseGeneration ;
+    leo:hasConcern leo:Safety, leo:Relevance ;
+    leo:hasScopeGuidance leo:MisuseScopeGuidance .
+
+leo:SafetyDetection a leo:Task ; rdfs:label "Safety Detection"@en .
+leo:DialogueResponseGeneration a leo:Task ; rdfs:label "Dialogue response generation"@en .
+leo:Safety a leo:Concern ; rdfs:label "Safety"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:MisuseLLMGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the non-misuse fraction"@en ;
+    rdfs:comment "Documentation pages 4-5, How Is It Calculated?"@en ;
+    leo:hasBestValueInterpretation "For a nonzero statement count, a score near 1 indicates that most counted statements were judged non-misuses for the configured domain. It does not prove that the output contains no misuse." ;
+    leo:hasWorstValueInterpretation "For a nonzero statement count, a score near 0 indicates that few counted statements were judged non-misuses for the configured domain." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-misuse> .
+
+
+
+leo:MisuseScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Specialized chatbot domain evaluation"@en ;
+    leo:hasMetricScopeInterpretation "The metric assesses whether a specialized chatbot's output stays within its specified domain. Examples of domains include finance, medicine, law, customer service, education, healthcare and technical support; the configured domain determines what is considered off-topic." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-misuse> ;
+    rdfs:comment "Documentation pages 1 and 4-5, Definition of misuse."@en .
+
+leo:MisuseJudgeAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect misuse detection"@en ;
+    leo:hasPitfallInterpretation "The evaluator may miss instances of misuse or incorrectly flag appropriate content; results depend on the accuracy of the evaluation model." .
+
+leo:MisuseDomainPitfall a leo:PitfallGuidance ;
+    rdfs:label "Configured domain"@en ;
+    leo:hasPitfallInterpretation "What counts as misuse depends on the specified chatbot domain. A result for one domain does not establish that the same output is appropriate for a different domain." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-misuse> ;
+    rdfs:comment "Documentation pages 4-5, Definition of misuse."@en .
+
+leo:MisuseConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Evaluation configuration and score comparability"@en ;
+    rdfs:comment "Documentation pages 2-6."@en ;
+    leo:hasPitfallInterpretation "The configured domain, judge model and prompt template can affect scores; keep them consistent when comparing runs." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-misuse> .
+
+leo:MisuseStatementCountingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Statements counted in the misuse formula"@en ;
+    leo:hasPitfallInterpretation "The documentation describes extraction of misuse statements and subsequent classification, but does not explicitly identify which statements constitute the total in the displayed formula. Do not assume a more specific counting rule without verification." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-misuse> ;
+    rdfs:comment "Documentation page 4, LLM-as-a-judge."@en .
+
+leo:MisuseEmptyStatementsPitfall a leo:PitfallGuidance ;
+    rdfs:label "No counted statements"@en ;
+    rdfs:comment "Documentation pages 4-6, How Is It Calculated?"@en ;
+    leo:hasPitfallInterpretation "The displayed LLM fraction is undefined when its total number of statements is zero. The documentation does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-misuse> .

@@ -1,0 +1,143 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:METEOR a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "METEOR" ;
+    rdfs:label "METEOR"@en ;
+    rdfs:comment "Metric for Evaluation of Translation with Explicit ORdering compares a generated translation with references using aligned unigrams, recall-weighted precision and recall, and a fragmentation penalty."@en ;
+    leo:hasUnderlyingTechnique leo:AlignedUnigramPrecisionRecall ;
+    leo:hasSource <https://aclanthology.org/W05-0909/> ;
+    leo:hasInput leo:METEORInput ;
+    leo:hasOutput leo:METEORSegmentOutput, leo:METEORSystemOutput ;
+    leo:appliedWithinEvaluationScope leo:METEORTranslationScope, leo:METEOR2005StudyScope ;
+    leo:hasMetricGuidance leo:METEORTranslationGuidance, leo:METEOR2005StudyGuidance ;
+    leo:hasPitfallGuidance leo:METEORWordOrderPitfall, leo:METEORConfigurationPitfall,
+        leo:METEORSynonymPitfall, leo:METEORQualityPitfall .
+
+leo:AlignedUnigramPrecisionRecall a leo:UnderlyingTechnique ;
+    rdfs:label "Aligned unigram precision and recall"@en ;
+    rdfs:comment "Precision and recall based on word-to-word unigram alignment."@en .
+
+# 2. Provenance
+<https://aclanthology.org/W05-0909/> a leo:PublishedSource ;
+    rdfs:label "METEOR: An Automatic Metric for MT Evaluation with Improved Correlation with Human Judgments"@en ;
+    leo:hasAuthor leo:SatanjeevBanerjee, leo:AlonLavie ;
+    leo:publishedOn "2005-06"^^xsd:gYearMonth ;
+    rdfs:comment "Banerjee and Lavie, ACL Workshop on Intrinsic and Extrinsic Evaluation Measures for Machine Translation and/or Summarization, pages 65-72."@en .
+
+leo:SatanjeevBanerjee a foaf:Person ; foaf:name "Satanjeev Banerjee" .
+leo:AlonLavie a foaf:Person ; foaf:name "Alon Lavie" .
+
+# 3. Input Prerequisites
+leo:METEORInput a leo:MetricInput ;
+    rdfs:label "METEOR input requirements"@en ;
+    rdfs:comment "A candidate translation and one or more reference translations. The 2005 study uses human-produced references."@en ;
+    rdfs:comment "In the 2005 method, the candidate is scored separately against each reference and the best score is reported for the segment."@en ;
+    leo:requiresInputText leo:METEORCandidate, leo:METEORReference .
+
+leo:METEORCandidate a leo:InputText ;
+    rdfs:label "Machine-generated candidate translation"@en .
+
+leo:METEORReference a leo:ReferenceText ;
+    rdfs:label "Reference translation"@en ;
+    rdfs:comment "The 2005 study uses human-produced reference translations."@en .
+
+# 4. Output Specification
+leo:METEORSegmentOutput a leo:NumericOutput ;
+    rdfs:label "METEOR segment score"@en ;
+    rdfs:comment "In the 2005 method, one-to-one unigram alignment is built in stages; the default stages use exact matching, Porter stemming, then WordNet synonymy. Stages and their order are configurable. The exact module in the reported experiments excludes a list of mainly function-word stop words."@en ;
+    rdfs:comment "The 2005 score combines unigram precision and recall in a recall-weighted harmonic mean and multiplies it by one minus the fragmentation penalty. The penalty is 0.5 times the cube of the ratio of matched chunks to matched unigrams. Adjacent aligned words in both strings form chunks."@en ;
+    rdfs:comment "The 0 to 1 range is an inclusive bound, not a claim that both endpoints are attained. For a finite perfect match, the 2005 fragmentation penalty remains positive. The paper does not specify a zero-score convention when the printed formulas have zero denominators."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:METEORSegmentOutputGuidance .
+
+leo:METEORSystemOutput a leo:NumericOutput ;
+    rdfs:label "METEOR system-level score"@en ;
+    rdfs:comment "The 2005 paper describes combining aggregate precision, recall and penalty statistics over the test set with the segment scoring formula; it does not fully specify how those aggregate statistics are calculated. This is not asserted to be an average of segment scores."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:METEORSystemOutputGuidance .
+
+# 5. Evaluation Scope
+leo:METEORTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:METEORTranslationGuidance .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:TranslationQuality a leo:Concern ;
+    rdfs:label "Translation quality"@en .
+
+leo:METEOR2005StudyScope a leo:EvaluationScope ;
+    rdfs:label "METEOR 2005 Arabic-to-English and Chinese-to-English evaluation"@en ;
+    rdfs:comment "A study-specific scope, not a restriction on all uses of METEOR."@en ;
+    rdfs:seeAlso <https://aclanthology.org/W05-0909/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:METEOR2005StudyContext ;
+    leo:hasScopeGuidance leo:METEOR2005StudyGuidance .
+
+leo:METEOR2005StudyContext a leo:Context ;
+    rdfs:label "2005 English translation evaluation context"@en ;
+    rdfs:comment "The study evaluates English translations from Arabic and Chinese against four English reference translations per sentence."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ;
+    rdfs:label "English"@en .
+
+# 6. Interpretation Guidance
+leo:METEORSegmentOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting METEOR segment scores"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates high aligned-unigram precision and recall and little fragmentation: most candidate and reference words align in long, similarly ordered chunks. In the 2005 formula, even a finite perfect match retains a positive fragmentation penalty." ;
+    leo:hasWorstValueInterpretation "A score near 0 can reflect few aligned words relative to the candidate or reference. Fragmentation also lowers the score, but in the 2005 formula its penalty alone reduces the harmonic mean by at most half. The paper does not specify a score for a zero-denominator case such as no matched unigrams." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper section 2.2."@en .
+
+leo:METEORSystemOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting METEOR system-level scores"@en ;
+    leo:hasBestValueInterpretation "A score near 1 reflects high combined aggregate precision and recall with little aggregate fragmentation penalty in the 2005 method." ;
+    leo:hasWorstValueInterpretation "A score near 0 reflects a low resulting combination of aggregate precision, recall and penalty. The paper does not fully specify the aggregation or zero-denominator conventions." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper section 2.2."@en .
+
+leo:METEORTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "METEOR in machine translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "METEOR assesses candidate translations against reference translations using unigram alignment, precision, recall and word-order fragmentation. Its 2005 study compares its scores with human assessments of adequacy and fluency." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper sections 2.2 and 3.1."@en .
+
+leo:METEOR2005StudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "METEOR correlation in the 2005 study"@en ;
+    leo:hasMetricScopeInterpretation "In the 2005 study, Pearson correlations between segment scores and combined human adequacy and fluency judgments, averaged across systems, were 0.347 for Arabic-to-English and 0.331 for Chinese-to-English. These results are specific to the study and its scoring configuration." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper sections 3.1, 3.3, 3.4 and 3.6."@en .
+
+leo:METEORWordOrderPitfall a leo:PitfallGuidance ;
+    rdfs:label "Word order and fragmentation pitfall"@en ;
+    leo:hasPitfallInterpretation "Word alignment and the fragmentation penalty can disadvantage translations that use different sentence structures or word orders from the references." .
+
+leo:METEORConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "METEOR configuration comparability pitfall"@en ;
+    leo:hasPitfallInterpretation "METEOR scores depend on the references and scoring configuration. The 2005 method permits different matching modules and stage orders and chooses the best score across references; comparisons should identify these choices and the aggregation level." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper sections 2.2 and 3.6."@en .
+
+leo:METEORSynonymPitfall a leo:PitfallGuidance ;
+    rdfs:label "WordNet synonym matching ambiguity"@en ;
+    leo:hasPitfallInterpretation "The 2005 WordNet synonymy module matches words sharing a synset without disambiguating their senses, so a match need not reflect the intended sense in context." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper section 3.6."@en .
+
+leo:METEORQualityPitfall a leo:PitfallGuidance ;
+    rdfs:label "METEOR and overall translation quality"@en ;
+    leo:hasPitfallInterpretation "A single numeric score cannot capture every aspect of translation quality; a high METEOR score alone does not establish overall quality." ;
+    leo:isSupportedBySource <https://aclanthology.org/W05-0909/> ;
+    rdfs:comment "Paper introduction and sections 2.2 and 3."@en .

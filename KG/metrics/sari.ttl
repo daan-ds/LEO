@@ -1,0 +1,144 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:SARI a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "SARI" ;
+    rdfs:label "SARI"@en ;
+    rdfs:comment "A reference-based text simplification metric comparing a candidate with both the original sentence and reference simplifications, assessing added, kept and deleted n-grams."@en ;
+    leo:hasUnderlyingTechnique leo:NGramEditOperationOverlap ;
+    leo:hasSource <https://aclanthology.org/Q16-1029/> ;
+    leo:hasInput leo:SARIInput ;
+    leo:hasOutput leo:SARIFractionalOutput, leo:SARIHundredScaleOutput ;
+    leo:appliedWithinEvaluationScope leo:SARISimplificationScope, leo:SARI2016StudyScope ;
+    leo:hasMetricGuidance leo:SARISimplificationGuidance, leo:SARI2016StudyGuidance ;
+    leo:hasPitfallGuidance leo:SARIReferencePitfall, leo:SARIConfigurationPitfall,
+        leo:SARIZeroDenominatorPitfall, leo:SARIAggregationPitfall .
+
+leo:NGramEditOperationOverlap a leo:UnderlyingTechnique ;
+    rdfs:label "N-gram edit-operation overlap"@en ;
+    rdfs:comment "Compares n-gram additions, retentions and deletions against reference edits."@en .
+
+# 2. Provenance
+<https://aclanthology.org/Q16-1029/> a leo:PublishedSource ;
+    rdfs:label "Optimizing Statistical Machine Translation for Text Simplification"@en ;
+    leo:hasAuthor leo:WeiXu, leo:CourtneyNapoles, leo:ElliePavlick,
+        leo:QuanzeChen, leo:ChrisCallisonBurch ;
+    leo:publishedOn "2016-07"^^xsd:gYearMonth ;
+    rdfs:comment "Transactions of the Association for Computational Linguistics, volume 4, pages 401-415."@en .
+
+leo:WeiXu a foaf:Person ; foaf:name "Wei Xu" .
+leo:CourtneyNapoles a foaf:Person ; foaf:name "Courtney Napoles" .
+leo:ElliePavlick a foaf:Person ; foaf:name "Ellie Pavlick" .
+leo:QuanzeChen a foaf:Person ; foaf:name "Quanze Chen" .
+leo:ChrisCallisonBurch a foaf:Person ; foaf:name "Chris Callison-Burch" .
+
+# 3. Input Prerequisites
+leo:SARIInput a leo:MetricInput ;
+    rdfs:label "SARI input requirements"@en ;
+    rdfs:comment "An original sentence, a candidate simplification and one or more reference simplifications. The 2016 study uses eight human reference simplifications for each sentence."@en ;
+    leo:requiresInputText leo:SARIOriginal, leo:SARICandidate, leo:SARIReference .
+
+leo:SARIOriginal a leo:InputText ;
+    rdfs:label "Original sentence"@en .
+leo:SARICandidate a leo:InputText ;
+    rdfs:label "Candidate simplified sentence"@en .
+leo:SARIReference a leo:ReferenceText ;
+    rdfs:label "Reference simplification"@en ;
+    rdfs:comment "The original study collected human-written references; this does not assert a universal human-authorship requirement."@en .
+
+# 4. Output Specification
+leo:SARIFractionalOutput a leo:NumericOutput ;
+    rdfs:label "SARI fractional sentence score"@en ;
+    rdfs:comment "The paper defines a sentence-level score and reports fractional examples. Its experiment uses n-gram orders 1 through 4 and equal weights for addition, retention and deletion."@en ;
+    rdfs:comment "For addition and retention, precision and recall are averaged across n-gram orders before their harmonic means are computed. Deletion contributes precision only. The method accounts for how many references retain or delete an n-gram."@en ;
+    rdfs:comment "The paper specifies zero for precision or recall in zero-denominator cases, but does not state a convention for the harmonic mean when both averaged precision and recall are zero."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "1"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SARIFractionalGuidance .
+
+leo:SARIHundredScaleOutput a leo:NumericOutput ;
+    rdfs:label "SARI score on a 0-100 scale"@en ;
+    rdfs:comment "A 0-100 reporting scale; the paper also reports system-level values, but does not specify the system-level aggregation procedure."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "100"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SARIHundredScaleGuidance .
+
+# 5. Evaluation Scope
+leo:SARISimplificationScope a leo:EvaluationScope ;
+    rdfs:label "Text simplification evaluation"@en ;
+    leo:hasTask leo:Simplification ;
+    leo:hasConcern leo:Simplicity ;
+    leo:hasScopeGuidance leo:SARISimplificationGuidance .
+
+leo:Simplification a leo:Task ;
+    rdfs:label "Simplification"@en .
+leo:Simplicity a leo:Concern ;
+    rdfs:label "Simplicity"@en .
+
+leo:SARI2016StudyScope a leo:EvaluationScope ;
+    rdfs:label "SARI 2016 English Wikipedia simplification study"@en ;
+    rdfs:comment "The study emphasizes lexical and paraphrase-based simplification; its language and data are study conditions, not universal restrictions."@en ;
+    rdfs:seeAlso <https://aclanthology.org/Q16-1029/> ;
+    leo:hasTask leo:Simplification ;
+    leo:hasConcern leo:Simplicity ;
+    leo:hasContext leo:SARI2016StudyContext ;
+    leo:hasScopeGuidance leo:SARI2016StudyGuidance .
+
+leo:SARI2016StudyContext a leo:Context ;
+    rdfs:label "English Wikipedia reference simplifications"@en ;
+    rdfs:comment "The paper collected eight crowdsourced references for each original sentence, with 2,000 sentences for tuning and 350 for evaluation. Workers were asked to preserve meaning without deleting information or splitting sentences."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ;
+    rdfs:label "English"@en .
+
+# 6. Interpretation Guidance
+leo:SARIFractionalGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting fractional SARI scores"@en ;
+    leo:hasBestValueInterpretation "When the score is defined, a value near 1 indicates strong combined agreement with the reference-supported addition, retention and deletion operations under the scoring configuration. It does not by itself establish readability or meaning preservation." ;
+    leo:hasWorstValueInterpretation "When the score is defined, a value near 0 indicates low combined scores for the evaluated edit operations. This is not a direct assessment of the inherent quality of individual words." ;
+    leo:isSupportedBySource <https://aclanthology.org/Q16-1029/> ;
+    rdfs:comment "Paper section 3.1, equations 4-7, and section 4.3."@en .
+
+leo:SARIHundredScaleGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting SARI on a 0-100 scale"@en ;
+    leo:hasBestValueInterpretation "A score near 100 indicates stronger agreement with reference simplification operations under the chosen configuration, rather than a guarantee that the wording is readable or preserves meaning." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates weaker agreement with the evaluated reference simplification operations." .
+
+leo:SARISimplificationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SARI in text simplification"@en ;
+    leo:hasMetricScopeInterpretation "SARI evaluates candidate changes relative to the original and references, including additions, kept n-grams and deletions. It is an indirect indicator of simplicity, not a direct readability measurement." ;
+    leo:isSupportedBySource <https://aclanthology.org/Q16-1029/> ;
+    rdfs:comment "Paper section 3.1."@en .
+
+leo:SARI2016StudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SARI in the 2016 evaluation"@en ;
+    leo:hasMetricScopeInterpretation "In the study, SARI with eight references had a reported sentence-level Spearman correlation of 0.343 with human simplicity-gain ratings, 0.342 with grammar and 0.397 with meaning retention. These study-specific correlations do not guarantee performance on other simplification settings." ;
+    leo:isSupportedBySource <https://aclanthology.org/Q16-1029/> ;
+    rdfs:comment "Paper sections 4.2-4.3 and table 7."@en .
+
+leo:SARIReferencePitfall a leo:PitfallGuidance ;
+    rdfs:label "Reference-dependent simplification judgment"@en ;
+    leo:hasPitfallInterpretation "Reference simplifications are required. Valid simplifications with different wording or sentence structures may score poorly, and a high score does not necessarily mean better readability or preserved meaning." .
+
+leo:SARIConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "SARI reference and configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Compare scores with attention to the original and reference sentences, reference count, n-gram orders, operation weights and score scale. The 2016 experiments used eight references, orders through four and equal operation weights; other settings should not be assumed equivalent." ;
+    leo:isSupportedBySource <https://aclanthology.org/Q16-1029/> ;
+    rdfs:comment "Paper sections 3.1 and 3.4."@en .
+
+leo:SARIZeroDenominatorPitfall a leo:PitfallGuidance ;
+    rdfs:label "SARI zero-denominator conventions"@en ;
+    leo:hasPitfallInterpretation "The paper specifies zero for precision or recall when their denominators are zero. Its printed harmonic-mean formula does not specify the result when both averaged precision and recall are zero; do not assume that convention without checking the implementation." ;
+    leo:isSupportedBySource <https://aclanthology.org/Q16-1029/> ;
+    rdfs:comment "Paper section 3.1, footnote 3 and equation 7."@en .
+
+leo:SARIAggregationPitfall a leo:PitfallGuidance ;
+    rdfs:label "SARI system-level aggregation"@en ;
+    leo:hasPitfallInterpretation "The paper defines a sentence-level formula and reports system-level scores, but does not specify how sentence-level values or counts are aggregated for those scores. Check the implementation before comparing system results." ;
+    leo:isSupportedBySource <https://aclanthology.org/Q16-1029/> ;
+    rdfs:comment "Paper sections 3.1 and 4.2, and table 5."@en .

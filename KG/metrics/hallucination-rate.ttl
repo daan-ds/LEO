@@ -1,0 +1,108 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 1. Core Metric Identity
+leo:HallucinationRate a leo:LLMJudgedMetric,
+        leo:Metric ;
+    rdfs:label "DeepEval HallucinationMetric"@en ;
+    rdfs:comment "DeepEval evaluates the alignment of an LLM's actual output with supplied reference contexts. Its per-test-case score is not the percentage of responses containing a fabricated claim."@en ;
+    leo:appliedWithinEvaluationScope leo:HallucinationRateScope ;
+    leo:hasInput leo:HallucinationRateInput ;
+    leo:hasMetricGuidance leo:HallucinationRateScopeGuidance ;
+    leo:hasName "Hallucination rate" ;
+    leo:hasOutput leo:HallucinationRateAlignmentOutput,
+        leo:HallucinationRateReason ;
+    leo:hasPitfallGuidance leo:HallucinationRateDirectionPitfall,
+        leo:HallucinationRateEmptyContextPitfall,
+        leo:HallucinationRateJudgePitfall ;
+    leo:hasSource leo:DeepEvalHallucinationDocumentation ;
+    leo:hasUnderlyingTechnique leo:ContextAlignmentJudgment .
+
+leo:ContextAlignmentJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Context alignment judgment"@en ;
+    rdfs:comment "Judges the alignment of generated content with supplied context."@en .
+
+# 2. Provenance
+leo:DeepEvalHallucinationDocumentation a leo:PublishedSource ;
+    rdfs:label "DeepEval: Hallucination"@en ;
+    rdfs:comment "Local PDF copy of the DeepEval documentation. The copy does not identify a publication date or individual author."@en .
+
+# 3. Input Prerequisites
+leo:HallucinationRateInput a leo:MetricInput ;
+    rdfs:label "DeepEval HallucinationMetric inputs"@en ;
+    rdfs:comment "The documented test case supplies an input, an actual LLM output, and a list of reference contexts. In LLM mode, an LLM judges the output."@en ;
+    leo:requiresInputText leo:HallucinationRateActualOutput,
+        leo:HallucinationRateOriginalInput,
+        leo:HallucinationRateReferenceContext .
+
+leo:HallucinationRateOriginalInput a leo:InputText ;
+    rdfs:label "Test-case input"@en .
+
+leo:HallucinationRateActualOutput a leo:LLMGeneratedText ;
+    rdfs:label "Actual LLM output"@en .
+
+leo:HallucinationRateReferenceContext a leo:ReferenceText ;
+    rdfs:label "Reference context"@en ;
+    rdfs:comment "The documentation treats contexts as the source of truth: ideal knowledge-base segments relevant to the input. These are not necessarily human-authored or reference answers."@en .
+
+# 4. Output Specification
+leo:HallucinationRateAlignmentOutput a leo:NumericOutput ;
+    rdfs:label "DeepEval LLM context-alignment score"@en ;
+    rdfs:comment "For a nonempty context list, the displayed LLM-mode formula is the number of aligned contexts divided by the total number of contexts. An LLM judges each context against the actual output for contradictions."@en,
+        "The documentation describes an optional strict mode with a binary score: 1 for perfection and 0 otherwise."@en ;
+    leo:hasBestValue 1.0 ;
+    leo:hasMaximumValue 1.0 ;
+    leo:hasMinimumValue 0.0 ;
+    leo:hasOutputGuidance leo:HallucinationRateAlignmentGuidance ;
+    leo:hasWorstValue 0.0 .
+
+
+
+leo:HallucinationRateReason a leo:MetricOutputRationale ;
+    rdfs:label "DeepEval evaluation reason"@en ;
+    rdfs:comment "An optional reason explains the evaluation score."@en .
+
+# 5. Evaluation Scope
+leo:HallucinationRateScope a leo:EvaluationScope ;
+    rdfs:label "Generated output consistency with reference contexts"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:FactualConsistency ;
+    leo:hasScopeGuidance leo:HallucinationRateScopeGuidance .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:FactualConsistency a leo:Concern ; rdfs:label "Factual consistency"@en .
+
+# 6. Interpretation Guidance
+leo:HallucinationRateAlignmentGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the context-alignment score"@en ;
+    leo:hasBestValueInterpretation "A score near 1 means that nearly all supplied contexts were judged aligned with the output under the documented formula. It does not prove that the output is factually correct or complete." ;
+    leo:hasWorstValueInterpretation "A score near 0 means that few supplied contexts were judged aligned with the output. The result depends on the contexts and the judge's decisions." ;
+    leo:isSupportedBySource leo:DeepEvalHallucinationDocumentation ;
+    rdfs:comment "Documentation pages 1 and 4, How Is It Calculated?"@en .
+
+
+
+leo:HallucinationRateScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "DeepEval reference-context evaluation"@en ;
+    leo:hasMetricScopeInterpretation "DeepEval compares a generated output with supplied reference contexts to assess consistency. Its documentation directs RAG hallucination evaluation to its separate faithfulness metric rather than this metric." ;
+    leo:isSupportedBySource leo:DeepEvalHallucinationDocumentation ;
+    rdfs:comment "Documentation pages 1 and 4."@en .
+
+leo:HallucinationRateJudgePitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect hallucination judgments"@en ;
+    leo:hasPitfallInterpretation "The result depends on the accuracy of the judge or factuality classifier: subtle factual errors may be missed, and valid information may be incorrectly flagged." .
+
+
+
+leo:HallucinationRateDirectionPitfall a leo:PitfallGuidance ;
+    rdfs:label "Alignment score versus hallucination rate"@en ;
+    leo:hasPitfallInterpretation "The displayed LLM-mode formula counts aligned contexts, so higher values indicate greater alignment, although the documentation also describes hallucination in terms of disagreement. This per-context score is not a response-level hallucination percentage; check the mode and implementation before interpreting or comparing scores." ;
+    leo:isSupportedBySource leo:DeepEvalHallucinationDocumentation ;
+    rdfs:comment "Documentation pages 2 and 4-5."@en .
+
+leo:HallucinationRateEmptyContextPitfall a leo:PitfallGuidance ;
+    rdfs:label "No reference contexts"@en ;
+    leo:hasPitfallInterpretation "The displayed aligned-context fraction is undefined when the list contains no contexts. The documentation does not specify a score convention for this case." ;
+    leo:isSupportedBySource leo:DeepEvalHallucinationDocumentation ;
+    rdfs:comment "Documentation page 4, How Is It Calculated?"@en .

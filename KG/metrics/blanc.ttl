@@ -1,0 +1,140 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:BLANC a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "BLANC" ;
+    rdfs:label "BLANC"@en ;
+    rdfs:comment "Bacronymic Language model Approach for summary quality estimatioN is a family of reference-free measures of how a summary affects masked-token reconstruction of its source document."@en ;
+    rdfs:comment "BLANC-help prepends the summary to each masked document sentence at inference and compares reconstruction with the same model using a filler of equal token length, in which each summary token is replaced by a period."@en ;
+    rdfs:comment "For BLANC-help, the paper's illustrated configuration masks every sixth eligible word in each masking pass, using words of at least four characters, and iterates over masking offsets."@en ;
+    rdfs:comment "BLANC-tune fine-tunes a masked language model on the summary and compares its reconstruction accuracy on masked document sentences with that of the original model, using the same masked sentence inputs."@en ;
+    rdfs:comment "For BLANC-tune, the paper illustrates tuning with a masking probability of 0.15 and ten passes; its tuning procedure includes randomness, for which a fixed seed supports reproducibility. These are example settings, not requirements for every configuration."@en ;
+    leo:hasUnderlyingTechnique leo:MaskedTokenReconstruction ;
+    leo:hasSource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    leo:hasInput leo:BLANCInput ;
+    leo:hasOutput leo:BLANCRawOutput ;
+    leo:appliedWithinEvaluationScope leo:BLANCSummarizationScope, leo:BLANCNewsStudyScope ;
+    leo:hasMetricGuidance leo:BLANCSummarizationGuidance, leo:BLANCNewsStudyGuidance ;
+    leo:hasPitfallGuidance leo:BLANCHumanUtilityPitfall, leo:BLANCTypicalScorePitfall,
+        leo:BLANCCopyPitfall, leo:BLANCConfigurationPitfall, leo:BLANCLengthPitfall,
+        leo:BLANCEmptyMaskPitfall .
+
+leo:MaskedTokenReconstruction a leo:UnderlyingTechnique ;
+    rdfs:label "Masked-token reconstruction"@en ;
+    rdfs:comment "Uses a language model to predict masked tokens from their available context."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2020.eval4nlp-1.2/> a leo:PublishedSource ;
+    rdfs:label "Fill in the BLANC: Human-free quality estimation of document summaries"@en ;
+    rdfs:comment "Proceedings of Eval4NLP 2020, pages 11-20."@en ;
+    leo:hasAuthor leo:OlegVasilyev, leo:VedantDharnidharka, leo:JohnBohannon ;
+    leo:publishedOn "2020-11"^^xsd:gYearMonth .
+
+leo:OlegVasilyev a foaf:Person ; foaf:name "Oleg Vasilyev" .
+leo:VedantDharnidharka a foaf:Person ; foaf:name "Vedant Dharnidharka" .
+leo:JohnBohannon a foaf:Person ; foaf:name "John Bohannon" .
+
+# 3. Input Prerequisites
+leo:BLANCInput a leo:MetricInput ;
+    rdfs:label "BLANC input requirements"@en ;
+    rdfs:comment "A summary, its source document, and a pretrained masked language model are needed; no reference summary or human quality score is required. The paper uses pretrained BERT."@en ;
+    leo:requiresInputText leo:BLANCSummary, leo:BLANCSourceDocument .
+
+leo:BLANCSummary a leo:InputText ;
+    rdfs:label "Summary to evaluate"@en ;
+    rdfs:comment "The method can evaluate generated or human-written summaries; it does not require the summary to be LLM-generated."@en .
+
+leo:BLANCSourceDocument a leo:InputText ;
+    rdfs:label "Source document"@en ;
+    rdfs:comment "The document is the text to be reconstructed, not a reference summary."@en .
+
+# 4. Output Specification
+leo:BLANCRawOutput a leo:NumericOutput ;
+    rdfs:label "Raw BLANC masked-token accuracy difference"@en ;
+    rdfs:comment "For both paper variants, the raw score is the summary-assisted reconstruction accuracy minus the baseline accuracy on the same evaluated positions: (S01 - S10) / Stotal. S01 counts baseline errors corrected with summary assistance, S10 counts baseline successes lost with assistance, and Stotal counts all evaluated masked-token positions. BLANC-help uses filler as baseline; BLANC-tune uses the untuned model."@en ;
+    rdfs:comment "This output describes the raw score, not a score additionally normalized by summary-to-document length."@en ;
+    leo:hasMinimumValue "-1.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "-1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:BLANCOutputGuidance .
+
+# 5. Evaluation Scope
+leo:BLANCSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Summary informativeness evaluation"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:Informativeness ;
+    leo:hasScopeGuidance leo:BLANCSummarizationGuidance .
+
+leo:BLANCNewsStudyScope a leo:EvaluationScope ;
+    rdfs:label "BLANC-help news summarization studies"@en ;
+    rdfs:comment "Study-specific context, not a general domain restriction on BLANC."@en ;
+    rdfs:seeAlso <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:Informativeness ;
+    leo:hasContext leo:BLANCNewsStudyContext ;
+    leo:hasScopeGuidance leo:BLANCNewsStudyGuidance .
+
+leo:BLANCNewsStudyContext a leo:Context ;
+    rdfs:label "News summary evaluation context"@en ;
+    rdfs:comment "The paper studies generated summaries of CNN/Daily Mail documents and separately summaries of randomly selected daily news documents."@en ;
+    leo:hasDomain leo:NewsDomain .
+
+leo:Summarization a leo:Task ; rdfs:label "Summarization"@en .
+leo:Informativeness a leo:Concern ; rdfs:label "Informativeness"@en .
+leo:NewsDomain a leo:Domain ; rdfs:label "News"@en .
+
+# 6. Interpretation Guidance
+leo:BLANCOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting raw BLANC scores"@en ;
+    leo:hasBestValueInterpretation "A higher positive score indicates greater net improvement in masked-token accuracy with the summary. A score of 0.30 corresponds to a 30-percentage-point accuracy improvement on the evaluated positions." ;
+    leo:hasWorstValueInterpretation "A negative score means net reconstruction accuracy is worse with the summary than with the baseline. A score near -1 indicates a substantial net deterioration, whereas zero indicates no net accuracy change; improvements and losses can cancel at zero." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper sections 2.2-2.3 and figures 2 and 4."@en .
+
+leo:BLANCSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "BLANC in summary evaluation"@en ;
+    leo:hasMetricScopeInterpretation "BLANC estimates a summary's utility through its effect on a masked language model reconstructing the source document, without requiring reference summaries or human quality annotations." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper sections 2.1 and 4."@en .
+
+leo:BLANCNewsStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "BLANC-help in the news studies"@en ;
+    leo:hasMetricScopeInterpretation "The paper compares BLANC-help with human scores on 555 generated summary-document pairs from CNN/Daily Mail and 300 generated pairs from 100 daily news documents, each evaluated by 10 annotators. These findings are study-specific." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper section 4, figures 7 and 8."@en .
+
+leo:BLANCHumanUtilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Reconstruction utility and human judgment"@en ;
+    leo:hasPitfallInterpretation "A summary's usefulness for a model reconstructing the source document does not necessarily establish its informativeness, factual accuracy, or usefulness to a human reader." .
+
+leo:BLANCTypicalScorePitfall a leo:PitfallGuidance ;
+    rdfs:label "Typical scores are not universal thresholds"@en ;
+    leo:hasPitfallInterpretation "Practical scores are often described as roughly between 0 and 0.3, and 0.3 is sometimes considered very good; these observations are context-dependent, not universal quality thresholds. Scores near -1 are reportedly rare, and the lowest observed score can be closer to zero." .
+
+leo:BLANCCopyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Copied sentences and reconstruction"@en ;
+    leo:hasPitfallInterpretation "Exact copying of document sentences into an extractive summary can make reconstruction unfairly easy. The paper describes optional no-copy-pair guards, but does not use a guard in most experiments; its random-sentence experiment uses a modified guard." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper sections 2.4 and 3."@en .
+
+leo:BLANCConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "BLANC configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Compare scores only with attention to the variant, masked language model, masking and tokenization choices, and any no-copy guard. BLANC-tune also depends on tuning settings and randomness; a fixed random seed supports reproducibility." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper sections 2.2-2.4."@en .
+
+leo:BLANCLengthPitfall a leo:PitfallGuidance ;
+    rdfs:label "Summary length and score interpretation"@en ;
+    leo:hasPitfallInterpretation "BLANC-help scores in the news studies correlate with summary length and especially with the summary-to-document length ratio. The paper suggests normalizing by that ratio when excluding length as a factor; such normalized values are not on the raw score scale." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper section 4, tables 1-2."@en .
+
+leo:BLANCEmptyMaskPitfall a leo:PitfallGuidance ;
+    rdfs:label "No evaluated masked-token positions"@en ;
+    leo:hasPitfallInterpretation "The printed accuracy-difference formula divides by the number of evaluated masked-token positions. If there are none, the ratio is undefined; the paper does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.eval4nlp-1.2/> ;
+    rdfs:comment "Paper sections 2.2-2.3 and figures 2 and 4."@en .

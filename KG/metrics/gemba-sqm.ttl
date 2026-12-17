@@ -1,0 +1,133 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:GEMBASQM a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "GEMBA-SQM" ;
+    rdfs:label "GEMBA-SQM"@en ;
+    rdfs:comment "Scalar Quality Metrics-style zero-shot LLM judgment of translation quality, with or without a reference. Its continuous 0-100 prompt includes intermediate verbal quality descriptions without assigning them numerical cutoffs."@en ;
+    leo:isVariantOf leo:GEMBA ;
+    leo:hasUnderlyingTechnique leo:ZeroShotLLMJudgment ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> ;
+    leo:hasInput leo:GEMBASQMReferenceInput, leo:GEMBASQMNoReferenceInput ;
+    leo:hasLLMInput leo:GEMBASQMReferenceInput, leo:GEMBASQMNoReferenceInput ;
+    leo:hasOutput leo:GEMBASQMOutput ;
+    leo:appliedWithinEvaluationScope leo:GEMBASQMScope, leo:GEMBASQMStudyScope ;
+    leo:hasMetricGuidance leo:GEMBASQMScopeGuidance, leo:GEMBASQMStudyGuidance ;
+    leo:hasPitfallGuidance leo:LLMJudgeConfigurationPitfall, leo:LLMJudgeInvalidResponsePitfall, leo:LLMJudgeTrainingDataPitfall,
+        leo:GEMBASQMConsistencyPitfall, leo:GEMBASQMScoreDistributionPitfall .
+
+leo:GEMBA a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "GEMBA" ;
+    rdfs:label "GEMBA"@en .
+
+leo:ZeroShotLLMJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Zero-shot LLM judgment"@en ;
+    rdfs:comment "A prompted language model judges an input without task-specific examples in the prompt."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2023.eamt-1.19/> a leo:PublishedSource ;
+    rdfs:label "Large Language Models Are State-of-the-Art Evaluators of Translation Quality"@en ;
+    leo:hasAuthor leo:TomKocmi, leo:ChristianFedermann ;
+    leo:publishedOn "2023-06"^^xsd:gYearMonth .
+leo:TomKocmi a foaf:Person ; foaf:name "Tom Kocmi" .
+leo:ChristianFedermann a foaf:Person ; foaf:name "Christian Federmann" .
+
+# 3. Input Prerequisites
+leo:GEMBASQMReferenceInput a leo:LLMMetricInput ;
+    rdfs:label "GEMBA-SQM reference-based inputs"@en ;
+    rdfs:comment "One alternative to reference-free scoring. The paper uses human reference translations, and supplies source and target language names."@en ;
+    leo:requiresInputText leo:GEMBASQMSource, leo:GEMBASQMCandidate, leo:GEMBASQMReference ;
+    leo:requiresPrompt leo:GEMBASQMReferencePrompt .
+leo:GEMBASQMNoReferenceInput a leo:LLMMetricInput ;
+    rdfs:label "GEMBA-SQM reference-free inputs"@en ;
+    rdfs:comment "The reference-free alternative uses the source and candidate without a reference, plus source and target language names."@en ;
+    leo:requiresInputText leo:GEMBASQMSource, leo:GEMBASQMCandidate ;
+    leo:requiresPrompt leo:GEMBASQMNoReferencePrompt .
+leo:GEMBASQMSource a leo:InputText ; rdfs:label "Source segment"@en .
+leo:GEMBASQMCandidate a leo:InputText ; rdfs:label "Candidate translation"@en .
+leo:GEMBASQMReference a leo:ReferenceText ; rdfs:label "Reference translation"@en .
+leo:GEMBASQMReferencePrompt a leo:Prompt ;
+    rdfs:label "Reference-based GEMBA-SQM prompt"@en ;
+    rdfs:comment "Asks for a continuous 0-100 score using the source, candidate and human reference, with endpoint and intermediate verbal descriptions."@en ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:GEMBASQMNoReferencePrompt a leo:Prompt ;
+    rdfs:label "Reference-free GEMBA-SQM prompt"@en ;
+    rdfs:comment "Uses the SQM template without the reference-specific wording and input."@en ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> .
+
+# 4. Output Specification
+leo:GEMBASQMOutput a leo:NumericOutput ;
+    rdfs:label "Accepted GEMBA-SQM score"@en ;
+    rdfs:comment "The intended segment score is on a continuous 0-100 scale. In the paper, system scores are averages of segment scores; model replies can be invalid or outside the intended range."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "100"^^xsd:decimal ;
+    leo:hasWorstValue "0"^^xsd:decimal ;
+    leo:hasBestValue "100"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:GEMBASQMOutputGuidance .
+
+# 5. Evaluation Scope
+leo:GEMBASQMScope a leo:EvaluationScope ;
+    rdfs:label "GEMBA-SQM machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:GEMBASQMScopeGuidance .
+leo:GEMBASQMStudyScope a leo:EvaluationScope ;
+    rdfs:label "GEMBA-SQM WMT22 study"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2023.eamt-1.19/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:GEMBASQMStudyContext ;
+    leo:hasScopeGuidance leo:GEMBASQMStudyGuidance .
+leo:GEMBASQMStudyContext a leo:Context ;
+    rdfs:label "WMT22 MQM evaluation context"@en ;
+    rdfs:comment "The study covers English-to-German, English-to-Russian and Chinese-to-English translations in news, social, conversational and e-commerce text. The linked languages are target languages; these are study conditions, not universal restrictions."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/de>, <http://id.loc.gov/vocabulary/iso639-1/ru>, <http://id.loc.gov/vocabulary/iso639-1/en> .
+<http://id.loc.gov/vocabulary/iso639-1/de> a dcterms:LinguisticSystem ; rdfs:label "German"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ru> a dcterms:LinguisticSystem ; rdfs:label "Russian"@en .
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+leo:MachineTranslation a leo:Task ; rdfs:label "Machine translation"@en .
+leo:TranslationQuality a leo:Concern ; rdfs:label "Translation quality"@en .
+
+# 6. Interpretation Guidance
+leo:GEMBASQMOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting GEMBA-SQM scores"@en ;
+    leo:hasWorstValueInterpretation "The prompt's low endpoint describes no meaning preserved. A low score reflects the judge's assessment, not a verified factual determination." ;
+    leo:hasBestValueInterpretation "The prompt's high endpoint describes perfect meaning and grammar. A high score reflects the judge's assessment, not proof of a perfect translation." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Appendix A.2."@en .
+leo:GEMBASQMScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "GEMBA-SQM translation quality guidance"@en ;
+    leo:hasMetricScopeInterpretation "A zero-shot judge scores each translation segment against its source, optionally using a reference. Intermediate verbal descriptions guide the continuous judgment, and the paper averages segment scores to compare systems." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 1-2 and appendix A.2."@en .
+leo:GEMBASQMStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "GEMBA-SQM WMT22 results"@en ;
+    leo:hasMetricScopeInterpretation "Against MQM judgments, GPT-4 GEMBA-SQM reported system-level pairwise accuracy of 88.7% with a reference and 89.1% without one. These results concern the studied language pairs and do not establish equivalent segment-level performance or generalize automatically." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 3-4 and table 3."@en .
+
+leo:LLMJudgeConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Judge model, prompt and reference availability can affect evaluation results. Record these choices when comparing scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:LLMJudgeInvalidResponsePitfall a leo:PitfallGuidance ;
+    rdfs:label "Invalid LLM judge responses"@en ;
+    leo:hasPitfallInterpretation "An LLM judge can return an invalid or out-of-range response. Retrying with added randomness can introduce nondeterminism, and a valid score may still be unavailable." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:LLMJudgeTrainingDataPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge training data uncertainty"@en ;
+    leo:hasPitfallInterpretation "When an LLM judge's training data are not fully known, overlap with evaluation data can be difficult to rule out." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper limitations; the authors consider overlap unlikely but cannot definitively rule it out."@en .
+leo:GEMBASQMConsistencyPitfall a leo:PitfallGuidance ;
+    rdfs:label "GEMBA-SQM judgment consistency"@en ;
+    leo:hasPitfallInterpretation "Despite the verbal scale descriptions, the judge may interpret the scale inconsistently. Scores remain subjective and depend on the evaluator model." .
+leo:GEMBASQMScoreDistributionPitfall a leo:PitfallGuidance ;
+    rdfs:label "GEMBA-SQM score clustering"@en ;
+    leo:hasPitfallInterpretation "The paper's GPT-4 segment scores cluster at particular values despite the continuous prompt. The paper also reports substantial invalid-response counts for some SQM and model combinations." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 4.4-4.5 and tables 5-6."@en .

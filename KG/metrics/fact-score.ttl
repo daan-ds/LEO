@@ -1,0 +1,172 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:FActScore a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "FActScore" ;
+    rdfs:label "FActScore"@en ;
+    rdfs:comment "Factual precision in Atomicity Score measures the proportion of atomic facts supported by a given knowledge source. It can be assessed by humans or estimated automatically; it is not exclusively an LLM-judged metric."@en ;
+    leo:hasUnderlyingTechnique leo:AtomicFactEvidenceVerification ;
+    leo:hasSource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    leo:hasInput leo:FActScoreInput ;
+    leo:hasOutput leo:FActScoreResponseOutput, leo:FActScoreModelOutput ;
+    leo:appliedWithinEvaluationScope leo:FActScoreGenerationScope, leo:FActScoreBiographyStudyScope ;
+    leo:hasMetricGuidance leo:FActScoreGenerationGuidance, leo:FActScoreBiographyStudyGuidance ;
+    leo:hasPitfallGuidance leo:FActScoreCoveragePitfall, leo:FActScoreDecompositionPitfall,
+        leo:FActScoreOutdatedSourcePitfall, leo:FActScoreEstimatorPitfall,
+        leo:FActScorePrecisionRecallPitfall, leo:FActScoreAssumptionsPitfall,
+        leo:FActScoreConfigurationPitfall, leo:FActScoreEmptyInputPitfall .
+
+leo:AtomicFactEvidenceVerification a leo:UnderlyingTechnique ;
+    rdfs:label "Atomic fact decomposition and evidence verification"@en ;
+    rdfs:comment "Breaks text into atomic facts and assesses their support against a knowledge source."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2023.emnlp-main.741/> a leo:PublishedSource ;
+    rdfs:label "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"@en ;
+    leo:hasAuthor leo:SewonMin, leo:KalpeshKrishna, leo:XinxiLyu, leo:MikeLewis,
+        leo:WenTauYih, leo:PangWeiKoh, leo:MohitIyyer, leo:LukeZettlemoyer,
+        leo:HannanehHajishirzi ;
+    leo:publishedOn "2023-12"^^xsd:gYearMonth ;
+    rdfs:comment "Proceedings of EMNLP 2023, pages 12076-12100."@en .
+
+leo:SewonMin a foaf:Person ; foaf:name "Sewon Min" .
+leo:KalpeshKrishna a foaf:Person ; foaf:name "Kalpesh Krishna" .
+leo:XinxiLyu a foaf:Person ; foaf:name "Xinxi Lyu" .
+leo:MikeLewis a foaf:Person ; foaf:name "Mike Lewis" .
+leo:WenTauYih a foaf:Person ; foaf:name "Wen-tau Yih" .
+leo:PangWeiKoh a foaf:Person ; foaf:name "Pang Wei Koh" .
+leo:MohitIyyer a foaf:Person ; foaf:name "Mohit Iyyer" .
+leo:LukeZettlemoyer a foaf:Person ; foaf:name "Luke Zettlemoyer" .
+leo:HannanehHajishirzi a foaf:Person ; foaf:name "Hannaneh Hajishirzi" .
+
+# 3. Input Prerequisites
+leo:FActScoreInput a leo:MetricInput ;
+    rdfs:label "FActScore inputs"@en ;
+    rdfs:comment "Evaluate a generated response against a selected reliable knowledge source. The paper's study also uses the original generation prompt to identify irrelevant facts and abstentions. Automated estimation decomposes text and may retrieve passages for verification."@en ;
+    rdfs:comment "In the paper's automated approach, InstructGPT is prompted to decompose sentences into atomic facts. The Retrieve-to-LM estimator prompts an evaluator with retrieved passages, an atomic fact and a true-or-false question; other estimator variants use different procedures."@en ;
+    leo:requiresInputText leo:FActScoreGeneration, leo:FActScoreKnowledgeSource .
+
+leo:FActScoreGeneration a leo:LLMGeneratedText ;
+    rdfs:label "Generated long-form response"@en .
+
+leo:FActScoreKnowledgeSource a leo:ReferenceText ;
+    rdfs:label "Knowledge source used to verify claims"@en ;
+    rdfs:comment "A selected source of evidence, not necessarily a reference answer. The biography study uses English Wikipedia; other knowledge sources are possible."@en .
+
+# 4. Output Specification
+leo:FActScoreResponseOutput a leo:NumericOutput ;
+    rdfs:label "FActScore for one response"@en ;
+    rdfs:comment "For a response with at least one evaluated atomic fact, divide the number supported by the knowledge source by the number of evaluated atomic facts, each weighted equally. Expressed here as a percentage; the paper also defines the score as a fraction."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "100.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:FActScoreResponseOutputGuidance .
+
+leo:FActScoreModelOutput a leo:NumericOutput ;
+    rdfs:label "FActScore for a model over prompts"@en ;
+    rdfs:comment "The paper defines the model score as the mean of per-response factual precision over prompts for which the model responds, not a pooled fraction of all facts. Expressed here as a percentage."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "100.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:FActScoreModelOutputGuidance .
+
+# 5. Evaluation Scope
+leo:FActScoreGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Factual precision of long-form generation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:FactualPrecision ;
+    leo:hasScopeGuidance leo:FActScoreGenerationGuidance .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:FactualPrecision a leo:Concern ; rdfs:label "Factual precision"@en .
+
+leo:FActScoreBiographyStudyScope a leo:EvaluationScope ;
+    rdfs:label "FActScore people-biography study"@en ;
+    rdfs:comment "Study-specific context, not a general restriction on the metric."@en ;
+    rdfs:seeAlso <https://aclanthology.org/2023.emnlp-main.741/> ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:FactualPrecision ;
+    leo:hasContext leo:FActScoreBiographyStudyContext ;
+    leo:hasScopeGuidance leo:FActScoreBiographyStudyGuidance .
+
+leo:FActScoreBiographyStudyContext a leo:Context ;
+    rdfs:label "People biographies verified against English Wikipedia"@en ;
+    rdfs:comment "The study prompts models for biographies of people and checks relevant facts against English Wikipedia."@en .
+
+# 6. Interpretation Guidance
+leo:FActScoreResponseOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting a response FActScore"@en ;
+    leo:hasBestValueInterpretation "Near 100% means almost all evaluated atomic facts in the response are supported by the chosen source; it does not establish completeness or universal truth." ;
+    leo:hasWorstValueInterpretation "Near 0% means almost all evaluated atomic facts in the response are unsupported by the chosen source; lack of support does not necessarily mean a claim is false." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1, appendix A.4 and Limitations."@en .
+
+leo:FActScoreModelOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting a model FActScore"@en ;
+    leo:hasBestValueInterpretation "A mean near 100% indicates high average per-response factual precision among responses that were not abstentions." ;
+    leo:hasWorstValueInterpretation "A mean near 0% indicates low average per-response factual precision among responses that were not abstentions." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1."@en .
+
+leo:FActScoreGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Interpreting factual precision"@en ;
+    leo:hasMetricScopeInterpretation "FActScore evaluates whether individual atomic facts in long-form generated text are supported by a selected knowledge source, rather than judging an entire response as simply true or false." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1."@en .
+
+leo:FActScoreBiographyStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Evidence from the biography study"@en ;
+    leo:hasMetricScopeInterpretation "In the human biography evaluation, annotators checked relevant facts against English Wikipedia. The reported model scores were 42.5% for InstructGPT, 58.3% for ChatGPT and 71.5% for PerplexityAI; these are study-specific results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper sections 3.3-3.4 and table 1."@en .
+
+leo:FActScoreCoveragePitfall a leo:PitfallGuidance ;
+    rdfs:label "Knowledge-source coverage"@en ;
+    leo:hasPitfallInterpretation "A true claim can be unsupported by the selected source. In the paper's small sample of 30 Wikipedia-unsupported claims about rare people, three were supported elsewhere; this finding is not a general error rate." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper appendix A.5."@en .
+
+leo:FActScoreDecompositionPitfall a leo:PitfallGuidance ;
+    rdfs:label "Atomic-fact decomposition"@en ;
+    leo:hasPitfallInterpretation "The score depends on the atomic facts extracted and their equal weighting. Decomposition errors or different splits and merges can change which claims are counted and lead to misleading scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1 and appendix A.2."@en .
+
+leo:FActScoreOutdatedSourcePitfall a leo:PitfallGuidance ;
+    rdfs:label "Outdated knowledge"@en ;
+    leo:hasPitfallInterpretation "An outdated knowledge source can fail to support currently valid claims, leading to misleading factuality scores." .
+
+leo:FActScoreEstimatorPitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect automated verification"@en ;
+    leo:hasPitfallInterpretation "Automated judgments can be wrong even when aggregate scores are close to human scores. Missing relevant retrieved evidence, distracting passages, and evaluator bias can affect individual decisions; the best estimator varied across the evaluated models." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper sections 4.2 and Limitations, and appendix B.3."@en .
+
+leo:FActScorePrecisionRecallPitfall a leo:PitfallGuidance ;
+    rdfs:label "Precision, coverage and abstention"@en ;
+    leo:hasPitfallInterpretation "FActScore measures factual precision, not factual recall or completeness. The model-level definition excludes abstentions, and short responses with few facts may score highly; the paper recommends also reporting abstention rate and average atomic-fact count." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1 and Limitations."@en .
+
+leo:FActScoreAssumptionsPitfall a leo:PitfallGuidance ;
+    rdfs:label "Debatable claims and conflicting evidence"@en ;
+    leo:hasPitfallInterpretation "The definition assumes unambiguous support judgments, equally important atomic facts and a non-conflicting knowledge source. Nuanced or subjective claims and conflicting evidence can violate these assumptions." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1 and Limitations."@en .
+
+leo:FActScoreConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Estimator configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Scores depend on the knowledge source, decomposition and verification procedure. When comparing automatic estimates, record the evaluator, retrieval and prompting configuration and any ensemble; different estimator variants can produce different scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper sections 3.1 and 4.1-4.2, and appendix B.1. In the biography experiments, GTR Large retrieves five passages from the topic page in an English Wikipedia snapshot; one ensemble also uses nonparametric verification."@en .
+
+leo:FActScoreEmptyInputPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty fact or response set"@en ;
+    leo:hasPitfallInterpretation "The response-level fraction is undefined when there are no evaluated atomic facts, and the model-level mean is undefined when there are no non-abstaining responses. The paper's definitions do not specify score conventions for these cases." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.emnlp-main.741/> ;
+    rdfs:comment "Paper section 3.1."@en .

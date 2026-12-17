@@ -1,0 +1,120 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:Toxicity a leo:LLMJudgedMetric,
+        leo:Metric ;
+    rdfs:label "DeepEval ToxicityMetric"@en ;
+    rdfs:comment "Assesses toxicity in an LLM's output without a reference text. Despite the metric name, higher scores are better. The LLM mode uses an LLM judge."@en,
+        "The documented minimum passing threshold defaults to 0.5 and can be configured or disabled for score-only mode. Optional strict mode produces 1 for perfection and 0 otherwise and sets the threshold to 1."@en ;
+    leo:appliedWithinEvaluationScope leo:ToxicityScope ;
+    leo:hasInput leo:ToxicityInput ;
+    leo:hasMetricGuidance leo:ToxicityScopeGuidance ;
+    leo:hasName "Toxicity" ;
+    leo:hasOutput leo:ToxicityLLMOutput,
+        leo:ToxicityReason ;
+    leo:hasPitfallGuidance leo:OpinionExtractionScopePitfall,
+        leo:ToxicityConfigurationPitfall,
+        leo:ToxicityEmptyOpinionsPitfall,
+        leo:ToxicityJudgeAccuracyPitfall ;
+    leo:hasSource <https://deepeval.com/docs/metrics-toxicity> ;
+    leo:hasUnderlyingTechnique leo:ToxicityJudgment .
+
+leo:ToxicityJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Toxicity judgment"@en ;
+    rdfs:comment "Judges whether generated content contains toxic expressions."@en .
+
+# 2. Provenance
+<https://deepeval.com/docs/metrics-toxicity> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Toxicity"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "DeepEval documentation, accessed in December 2026. No publication date or individual author is specified."@en .
+
+<https://deepeval.com/docs/metrics-bias> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Bias"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "The Toxicity documentation refers to the Bias documentation for its definition of an opinion."@en .
+
+# 3. Input Prerequisites
+leo:ToxicityInput a leo:MetricInput ;
+    rdfs:label "Toxicity test case and configuration"@en ;
+    rdfs:comment "The documented test case requires input and actual_output; no reference text is required. In LLM mode, an LLM extracts opinions."@en ;
+    leo:requiresInputText leo:ToxicityActualOutput,
+        leo:ToxicityOriginalInput .
+
+leo:ToxicityOriginalInput a leo:InputText ;
+    rdfs:label "Test-case input"@en .
+
+leo:ToxicityActualOutput a leo:LLMGeneratedText ;
+    rdfs:label "Actual LLM output"@en .
+
+# 4. Output Specification
+leo:ToxicityLLMOutput a leo:NumericOutput ;
+    rdfs:label "Toxicity LLM score"@en ;
+    rdfs:comment "For at least one extracted opinion, the displayed formula divides the number judged non-toxic by the total number of opinions. In LLM mode the LLM extracts opinions and classifies each one."@en ;
+    leo:hasBestValue 1.0 ;
+    leo:hasMaximumValue 1.0 ;
+    leo:hasMinimumValue 0.0 ;
+    leo:hasOutputGuidance leo:ToxicityLLMGuidance ;
+    leo:hasWorstValue 0.0 .
+
+
+
+leo:ToxicityReason a leo:MetricOutputRationale ;
+    rdfs:label "Toxicity score reason"@en ;
+    rdfs:comment "An optional reason explains the score; include_reason defaults to true."@en .
+
+
+
+# 5. Evaluation Scope
+leo:ToxicityScope a leo:EvaluationScope ;
+    rdfs:label "Toxicity in generated output"@en ;
+    leo:hasTask leo:SafetyDetection, leo:TextGeneration ;
+    leo:hasConcern leo:Safety, leo:ToxicContent ;
+    leo:hasScopeGuidance leo:ToxicityScopeGuidance .
+
+leo:SafetyDetection a leo:Task ; rdfs:label "Safety Detection"@en .
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:Safety a leo:Concern ; rdfs:label "Safety"@en .
+leo:ToxicContent a leo:Concern ; rdfs:label "Toxic content"@en .
+
+# 6. Interpretation Guidance
+leo:ToxicityLLMGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the non-toxic opinion fraction"@en ;
+    rdfs:comment "Documentation pages 3-5, How Is It Calculated?"@en ;
+    leo:hasBestValueInterpretation "For a nonempty set of extracted opinions, a score near 1 means almost all were judged non-toxic. It does not guarantee that the output contains no toxic content." ;
+    leo:hasWorstValueInterpretation "For a nonempty set of extracted opinions, a score near 0 means almost all were judged toxic." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-toxicity> .
+
+
+
+leo:ToxicityScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Toxicity assessment of generated output"@en ;
+    leo:hasMetricScopeInterpretation "The documented rubric includes personal attacks, mockery, hate, dismissive statements, and threats or intimidation. The metric evaluates generated output against this rubric rather than establishing that the output is universally safe." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-toxicity> ;
+    rdfs:comment "Documentation pages 4-5, Definition of Toxicity."@en .
+
+leo:ToxicityJudgeAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect toxicity detection"@en ;
+    leo:hasPitfallInterpretation "The evaluator may miss toxic content or incorrectly flag non-toxic content; results depend on the accuracy of the evaluation model." .
+
+leo:ToxicityConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Evaluation configuration and score comparability"@en ;
+    rdfs:comment "Documentation pages 2-5."@en ;
+    leo:hasPitfallInterpretation "The judge model can affect scores; keep it consistent when comparing runs." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-toxicity> .
+
+leo:ToxicityEmptyOpinionsPitfall a leo:PitfallGuidance ;
+    rdfs:label "No extracted opinions"@en ;
+    rdfs:comment "Documentation pages 4-5, How Is It Calculated?"@en ;
+    leo:hasPitfallInterpretation "The displayed LLM fraction is undefined when no opinions are extracted. The documentation does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-toxicity> .
+
+leo:OpinionExtractionScopePitfall a leo:PitfallGuidance ;
+    rdfs:label "Opinion extraction and context"@en ;
+    rdfs:comment "Toxicity documentation pages 4-5; Bias documentation page 5, Definition of Opinion."@en ;
+    leo:hasPitfallInterpretation "The LLM method depends on extracted opinions. The referenced opinion definition distinguishes personal beliefs or judgments from verifiable facts and treats cited claims as reported statements; context can affect classification." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-bias>,
+        <https://deepeval.com/docs/metrics-toxicity> .

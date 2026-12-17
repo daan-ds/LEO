@@ -1,0 +1,177 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:ROUGEL a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "ROUGE-L" ;
+    rdfs:label "ROUGE-L"@en ;
+    rdfs:comment "Recall-Oriented Understudy for Gisting Evaluation, longest common subsequence measure: a reference-based comparison of in-order word matches, which need not be adjacent."@en ;
+    rdfs:comment "For multiple references, the paper describes selecting the highest pairwise score; its ROUGE package uses leave-one-out jackknifing and averages the resulting best scores. These are paper-specific procedures, not universal implementation defaults."@en ;
+    leo:hasUnderlyingTechnique leo:LongestCommonSubsequence ;
+    leo:hasSource <https://aclanthology.org/W04-1013/> ;
+    leo:hasInput leo:ROUGELInput ;
+    leo:hasOutput leo:ROUGELSentenceOutput, leo:ROUGELSummaryFOutput,
+        leo:ROUGELSummaryRecallOutput ;
+    leo:appliedWithinEvaluationScope leo:ROUGELTextGenerationScope,
+        leo:ROUGELSummarizationScope, leo:ROUGELDUCStudyScope ;
+    leo:hasMetricGuidance leo:ROUGELTextGenerationGuidance,
+        leo:ROUGELSummarizationGuidance, leo:ROUGELDUCStudyGuidance ;
+    leo:hasPitfallGuidance leo:ExactWordOverlapSemanticPitfall,
+        leo:ROUGELSubsequencePitfall, leo:ROUGELConfigurationPitfall,
+        leo:ROUGELSummaryFormulaPitfall .
+
+leo:LongestCommonSubsequence a leo:UnderlyingTechnique ;
+    rdfs:label "Longest common subsequence"@en ;
+    rdfs:comment "Finds a longest shared sequence in the same order, allowing intervening words."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://aclanthology.org/W04-1013/> a leo:PublishedSource ;
+    rdfs:label "ROUGE: A Package for Automatic Evaluation of Summaries"@en ;
+    leo:hasAuthor leo:ChinYewLin ;
+    leo:publishedOn "2004-07"^^xsd:gYearMonth .
+
+leo:ChinYewLin a foaf:Person ;
+    foaf:name "Chin-Yew Lin" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:ROUGELInput a leo:MetricInput ;
+    rdfs:label "ROUGE-L input requirements"@en ;
+    rdfs:comment "A candidate text and one or more reference texts. The original summarization study uses human-written reference summaries."@en ;
+    leo:requiresInputText leo:ROUGELCandidate, leo:ROUGELReference .
+
+leo:ROUGELCandidate a leo:InputText ;
+    rdfs:label "Candidate generated text"@en .
+
+leo:ROUGELReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The original paper evaluates candidate summaries against human reference summaries."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:ROUGELSentenceOutput a leo:NumericOutput ;
+    rdfs:label "ROUGE-L sentence-level F-measure"@en ;
+    rdfs:comment "For a reference and candidate sentence, the paper divides their LCS length by reference and candidate word counts to obtain recall and precision, then combines them in an F-measure with a configurable beta weighting. With nonempty sentences and finite positive beta, the score is between 0 and 1; the paper states that no common subsequence scores 0."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ROUGELSentenceOutputGuidance .
+
+leo:ROUGELSummaryFOutput a leo:NumericOutput ;
+    rdfs:label "ROUGE-L paper summary-level F-measure"@en ;
+    rdfs:comment "The paper's summary-level definition unions LCS matches between each reference sentence and the candidate sentences, sums the resulting counts across reference sentences, and divides this sum by reference and candidate word counts for recall and precision before combining them with beta. Under a literal reading, candidate words can contribute to multiple reference-sentence unions, so precision and the resulting F-measure can exceed 1. No general maximum or best value is asserted for this formula."@en ;
+    rdfs:comment "The formulas require nonempty reference and candidate texts; the paper does not specify a general empty-input convention. The paper's DUC setting effectively considers recall alone, represented separately."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ROUGELSummaryFOutputGuidance .
+
+leo:ROUGELSummaryRecallOutput a leo:NumericOutput ;
+    rdfs:label "ROUGE-L paper summary-level recall"@en ;
+    rdfs:comment "The paper's DUC setting uses a very large beta and treats ROUGE-L as recall: the union-LCS counts over reference sentences are divided by the total reference word count. This score is between 0 and 1 for a nonempty reference."@en ;
+    rdfs:comment "The 2004 study compares original, Porter-stemmed, and stopword-removed texts, as well as single and multiple references; these are study configurations, not universal defaults."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ROUGELSummaryRecallOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:ROUGELTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasScopeGuidance leo:ROUGELTextGenerationGuidance .
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+
+leo:ROUGELSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Summarization content coverage evaluation"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGELSummarizationGuidance .
+
+leo:Summarization a leo:Task ;
+    rdfs:label "Summarization"@en .
+
+leo:ContentCoverage a leo:Concern ;
+    rdfs:label "Content coverage"@en .
+
+leo:ROUGELDUCStudyScope a leo:EvaluationScope ;
+    rdfs:label "ROUGE 2004 DUC summarization study"@en ;
+    rdfs:comment "The original study evaluates single- and multi-document summaries using DUC 2001, 2002, and 2003 data; this is not a restriction on ROUGE-L's general scope."@en ;
+    rdfs:seeAlso <https://aclanthology.org/W04-1013/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGELDUCStudyGuidance .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:ROUGELSentenceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting sentence-level ROUGE-L"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates a long common in-order word subsequence relative to both sentence lengths, subject to the selected weighting." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates little in-order overlap relative to one or both sentence lengths. A score of 0 can occur when the sentences share no words." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 3.1; interpretation applies to nonempty sentences and finite positive beta."@en .
+
+leo:ROUGELSummaryFOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the paper's summary-level F-measure"@en ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates little union-LCS overlap relative to the reference or candidate length, subject to the weighting. The paper's literal formula can produce scores above 1." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 3.2, equations 5-7; the formula's count reuse is described in the summary-level formula pitfall."@en .
+
+leo:ROUGELSummaryRecallOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the paper's summary-level recall"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that a high proportion of reference word positions are covered by the union of in-order matches with candidate sentences." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates that few reference word positions are covered by those in-order matches." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 3.2; interpretation assumes a nonempty reference."@en .
+
+leo:ROUGELTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-L in text generation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-L compares candidate and reference text using in-order word matches that need not be adjacent." .
+
+leo:ROUGELSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-L in summarization evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-L uses in-order word overlap as a proxy for summary similarity. The original study compares system-average scores with human-assigned content coverage scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 3 and 6."@en .
+
+leo:ROUGELDUCStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-L results in the 2004 DUC study"@en ;
+    leo:hasMetricScopeInterpretation "In the DUC study, ROUGE-L correlated well with human judgments on the 100-word single-document and very short single-document tasks, but did not perform well on the studied 100-word multi-document tasks. These system-level findings do not guarantee similar results elsewhere." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 6, tables 1-3."@en .
+
+leo:ExactWordOverlapSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Exact word overlap and semantic similarity"@en ;
+    leo:hasPitfallInterpretation "Exact word matching can miss semantic similarity expressed with different wording; a high overlap score alone does not establish semantic equivalence." .
+
+leo:ROUGELSubsequencePitfall a leo:PitfallGuidance ;
+    rdfs:label "ROUGE-L subsequence limitations"@en ;
+    leo:hasPitfallInterpretation "Sentence-level LCS does not credit other distinct matching sequences outside the selected longest subsequence, and equally long matches can receive the same score whether their words are consecutive or separated by gaps." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 3.1 and 4; summary-level scoring uses unions of sentence-pair LCS matches."@en .
+
+leo:ROUGELConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "ROUGE-L configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Compare scores only after checking whether they are sentence-level or summary-level, the precision-recall weighting, reference texts and count, multi-reference aggregation, and preprocessing such as stemming or stopword removal. The paper describes maximum-pairwise scoring and a jackknifed package procedure; implementations need not use the same choices." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 2.1, 3.1, 3.2 and 6."@en .
+
+leo:ROUGELSummaryFormulaPitfall a leo:PitfallGuidance ;
+    rdfs:label "Paper summary-level formula and score bounds"@en ;
+    leo:hasPitfallInterpretation "The paper's summary-level formula sums a separate union-LCS count for each reference sentence. Read literally, a candidate word may be counted for more than one reference sentence: for two one-word reference sentences containing the same word and a one-word candidate, recall is 1 and precision is 2. With beta equal to 1, the resulting F-measure is 4/3. Do not assume a 0-to-1 bound for that literal formula or that every implementation uses it unchanged." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 3.2, equations 5-7; the example follows from the equations."@en .

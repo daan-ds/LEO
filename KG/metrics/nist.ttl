@@ -1,0 +1,146 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:NIST a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "NIST" ;
+    rdfs:label "NIST"@en ;
+    rdfs:comment "A reference-based machine translation metric using information-weighted word n-gram co-occurrence and a brevity penalty. Doddington's formulation modifies the IBM BLEU formulation described in its 2001 research report."@en ;
+    leo:isVariantOf leo:BLEU ;
+    leo:hasUnderlyingTechnique leo:InformationWeightedNGramOverlap ;
+    leo:hasSource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    leo:hasInput leo:NISTInput ;
+    leo:hasOutput leo:NISTOutput ;
+    leo:appliedWithinEvaluationScope leo:NISTTranslationScope, leo:NIST2001ChineseEnglishScope ;
+    leo:hasMetricGuidance leo:NISTTranslationGuidance, leo:NISTComparativeGuidance, leo:NISTStudyGuidance ;
+    leo:hasPitfallGuidance leo:SemanticPitfall, leo:NISTReferencePitfall,
+        leo:NISTConfigurationPitfall, leo:NISTInformationWeightPitfall,
+        leo:NISTZeroDenominatorPitfall .
+
+leo:BLEU a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "BLEU" ;
+    rdfs:label "BLEU"@en .
+
+leo:InformationWeightedNGramOverlap a leo:UnderlyingTechnique ;
+    rdfs:label "Information-weighted n-gram overlap"@en ;
+    rdfs:comment "Weights matching n-grams according to their information value."@en .
+
+# 2. Provenance
+<https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> a leo:PublishedSource ;
+    rdfs:label "Automatic Evaluation of Machine Translation Quality Using N-gram Co-Occurrence Statistics"@en ;
+    leo:hasAuthor leo:GeorgeDoddington ;
+    leo:publishedOn "2002-03"^^xsd:gYearMonth .
+
+leo:GeorgeDoddington a foaf:Person ;
+    foaf:name "George Doddington" .
+
+# 3. Input Prerequisites
+leo:NISTInput a leo:MetricInput ;
+    rdfs:label "NIST input requirements"@en ;
+    rdfs:comment "A candidate translation and one or more corresponding reference translations. The 2002 paper describes high-quality expert references and accumulates segment-level co-occurrence statistics across segments."@en ;
+    leo:requiresInputText leo:NISTCandidate, leo:NISTReference .
+
+leo:NISTCandidate a leo:InputText ;
+    rdfs:label "Candidate translation"@en .
+
+leo:NISTReference a leo:ReferenceText ;
+    rdfs:label "Reference translation"@en ;
+    rdfs:comment "The paper uses expert reference translations; this does not assert that all NIST implementations require human-authored references."@en .
+
+# 4. Output Specification
+leo:NISTOutput a leo:NumericOutput ;
+    rdfs:label "NIST score"@en ;
+    rdfs:comment "Higher scores indicate stronger information-weighted reference overlap with an appropriate length, when comparing results under the same evaluation conditions. No maximum value is specified here."@en ;
+    rdfs:comment "The 2002 formulation sums information-weighted co-occurrence scores for n-gram orders 1 through 5 and applies a brevity penalty. The penalty is 0.5 when system length is two thirds of average reference length; small length differences have reduced influence compared with the BLEU penalty."@en ;
+    rdfs:comment "The paper computes information weights from reference-translation n-gram counts: an n-gram's weight depends on its frequency relative to its preceding n-1 words. For English, the reported conditioning lowercases text, keeps numeric sequences together, separates punctuation except dashes and apostrophes, and concatenates adjacent non-ASCII words. These are settings of the described evaluation, not universal requirements."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:NISTOutputGuidance .
+
+# 5. Evaluation Scope
+leo:NISTTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:NISTTranslationGuidance, leo:NISTComparativeGuidance .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:TranslationQuality a leo:Concern ;
+    rdfs:label "Translation quality"@en .
+
+leo:NIST2001ChineseEnglishScope a leo:EvaluationScope ;
+    rdfs:label "NIST 2001 Chinese-to-English evaluation"@en ;
+    rdfs:comment "A study-specific scope, not a general language or domain restriction."@en ;
+    rdfs:seeAlso <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:NIST2001ChineseEnglishContext ;
+    leo:hasScopeGuidance leo:NISTStudyGuidance .
+
+leo:NIST2001ChineseEnglishContext a leo:Context ;
+    rdfs:label "Chinese-to-English newswire and broadcast study"@en ;
+    rdfs:comment "The study includes Chinese newswire and manually transcribed Mandarin broadcasts translated into English. Analyses include six commercial machine translation systems."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> ;
+    leo:hasDomain leo:NewsDomain .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ;
+    rdfs:label "English"@en .
+
+leo:NewsDomain a leo:Domain ;
+    rdfs:label "News"@en .
+
+# 6. Interpretation Guidance
+leo:NISTOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting NIST scores"@en ;
+    leo:hasBestValueInterpretation "Higher scores indicate stronger information-weighted matching to the reference translations, particularly for informative matching phrases, with an appropriate output length." ;
+    leo:hasWorstValueInterpretation "A score near zero may reflect few matching phrases, matches with low information weights, or a substantial brevity penalty. It can indicate substantial differences from reference wording or an incomplete translation, but does not by itself establish the cause or translation quality." .
+
+leo:NISTTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "NIST in machine translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "NIST assesses translations through reference n-gram co-occurrence, weighting matches by information and adjusting for short output. It is an automatic indicator to compare with, rather than a replacement for, human assessments of translation quality." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper sections 1, 3 and 4."@en .
+
+leo:NISTComparativeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "NIST and BLEU in the 2002 paper's evaluation"@en ;
+    leo:hasMetricScopeInterpretation "In the four corpora studied, the paper reports more stable NIST scores and better correlations with human adequacy judgments than BLEU. NIST correlated better with fluency judgments only on the Chinese corpus; these results do not guarantee improvements in other settings." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper section 4 and figures 5-6."@en .
+
+leo:NISTStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "NIST in the Chinese-to-English study"@en ;
+    leo:hasMetricScopeInterpretation "For six commercial Chinese-to-English systems, the study examines NIST scores against human adequacy and fluency judgments and reports the effects of reference count, segmentation, information-weighting source and case handling." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper section 5."@en .
+
+leo:SemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Surface overlap and semantic equivalence"@en ;
+    leo:hasPitfallInterpretation "This metric measures surface-level similarity to reference translations; a high score alone does not establish semantic equivalence or overall translation quality." .
+
+leo:NISTReferencePitfall a leo:PitfallGuidance ;
+    rdfs:label "Reference choice and count"@en ;
+    leo:hasPitfallInterpretation "Scores depend on the reference translations used. The paper finds that reference choice can produce score offsets and reports only modest improvements from more references in its Chinese-to-English experiment; do not assume that results from different reference sets or counts are directly comparable." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper sections 3.2 and 5.2; the reference-count experiment used a limited number of reference sets."@en .
+
+leo:NISTConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "NIST scoring configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Check the test documents, segmentation, reference translations, n-gram order, information-weight source, case handling and other text conditioning when comparing scores. The paper experiments with segment size, case preservation and an alternative information-weighting corpus; results depend on the evaluation conditions." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper sections 2 and 5.3-5.5."@en .
+
+leo:NISTInformationWeightPitfall a leo:PitfallGuidance ;
+    rdfs:label "Information weighting and sparse counts"@en ;
+    leo:hasPitfallInterpretation "Information weight is conditional on the preceding words, not just an n-gram's overall rarity. Sparse reference counts can make higher-order estimates unreliable; a matching n-gram can have zero information weight when its prefix and the full n-gram occur equally often." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper sections 4 and 5.4."@en .
+
+leo:NISTZeroDenominatorPitfall a leo:PitfallGuidance ;
+    rdfs:label "Undefined score formula cases"@en ;
+    leo:hasPitfallInterpretation "The printed formula includes n-gram-count and length ratios. It does not specify a scoring convention for cases in which a required denominator is zero; do not assume a zero score in those cases." ;
+    leo:isSupportedBySource <https://aclanthology.org/www.mt-archive.info/HLT-2002-Doddington.pdf> ;
+    rdfs:comment "Paper section 4, equation 3."@en .

@@ -1,0 +1,125 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:AnswerRelevance a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "Answer relevance" ;
+    rdfs:label "Answer relevance"@en ;
+    rdfs:comment "RAGAS estimates how directly a generated answer addresses a question using LLM-generated questions and embedding similarity. The LLM generates questions rather than directly assigning the numeric score."@en ;
+    leo:hasUnderlyingTechnique leo:GeneratedQuestionEmbeddingSimilarity ;
+    leo:hasSource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    leo:hasInput leo:AnswerRelevanceInput ;
+    leo:hasLLMInput leo:AnswerRelevanceInput ;
+    leo:hasOutput leo:AnswerRelevanceOutput ;
+    leo:appliedWithinEvaluationScope leo:AnswerRelevanceScope, leo:AnswerRelevanceWikiEvalScope ;
+    leo:hasMetricGuidance leo:AnswerRelevanceScopeGuidance, leo:AnswerRelevanceWikiEvalGuidance ;
+    leo:hasPitfallGuidance leo:AnswerRelevanceQuestionGenerationPitfall, leo:AnswerRelevanceGroundingPitfall,
+        leo:AnswerRelevanceFormulaPitfall, leo:AnswerRelevanceEmptyQuestionsPitfall,
+        leo:RAGASEvaluatorReproducibilityPitfall .
+
+leo:GeneratedQuestionEmbeddingSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "Generated-question embedding similarity"@en ;
+    rdfs:comment "Generates questions from a response and compares their embeddings with the original question."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2024.eacl-demo.16/> a leo:PublishedSource ;
+    rdfs:label "RAGAS: Automated Evaluation of Retrieval Augmented Generation"@en ;
+    leo:hasAuthor leo:ShahulEs, leo:JithinJames, leo:LuisEspinosaAnke, leo:StevenSchockaert ;
+    leo:publishedOn "2024-03"^^xsd:gYearMonth .
+
+leo:ShahulEs a foaf:Person ; foaf:name "Shahul Es" .
+leo:JithinJames a foaf:Person ; foaf:name "Jithin James" .
+leo:LuisEspinosaAnke a foaf:Person ; foaf:name "Luis Espinosa Anke" .
+leo:StevenSchockaert a foaf:Person ; foaf:name "Steven Schockaert" .
+
+# 3. Input Prerequisites
+leo:AnswerRelevanceInput a leo:LLMMetricInput ;
+    rdfs:label "Answer relevance inputs"@en ;
+    rdfs:comment "The original question and the generated answer are needed, along with an LLM for question generation and an embedding model. No reference answer or retrieved context is required for this calculation. The paper prompts the LLM to generate a question for the given answer."@en ;
+    leo:requiresInputText leo:AnswerRelevanceQuestion, leo:AnswerRelevanceAnswer ;
+    leo:requiresPrompt leo:AnswerRelevancePrompt .
+
+leo:AnswerRelevanceQuestion a leo:InputText ; rdfs:label "Original question"@en .
+leo:AnswerRelevanceAnswer a leo:LLMGeneratedText ; rdfs:label "Generated answer"@en .
+
+leo:AnswerRelevancePrompt a leo:Prompt ;
+    rdfs:label "Answer relevance question generation prompt"@en ;
+    rdfs:comment "Asks the LLM to generate a question for the given answer."@en ;
+    leo:hasSource <https://aclanthology.org/2024.eacl-demo.16/> .
+
+# 4. Output Specification
+leo:AnswerRelevanceOutput a leo:NumericOutput ;
+    rdfs:label "Answer relevance score"@en ;
+    rdfs:comment "For n questions generated from the answer, the score is the mean cosine similarity between each generated question embedding and the original question embedding. The paper uses gpt-3.5-turbo-16k to generate questions and text-embedding-ada-002 for embeddings; these are study configuration choices."@en ;
+    rdfs:comment "The paper does not state a universal score range. A 0-1 scale is also reported for answer relevance, but is not asserted as a universal bound on this cosine-based definition."@en ;
+    leo:hasOutputGuidance leo:AnswerRelevanceOutputGuidance .
+
+# 5. Evaluation Scope
+leo:AnswerRelevanceScope a leo:EvaluationScope ;
+    rdfs:label "RAG answer relevance"@en ;
+    leo:hasTask leo:QuestionAnswering ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasScopeGuidance leo:AnswerRelevanceScopeGuidance .
+
+leo:AnswerRelevanceWikiEvalScope a leo:EvaluationScope ;
+    rdfs:label "Answer relevance on WikiEval"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2024.eacl-demo.16/> ;
+    leo:hasTask leo:QuestionAnswering ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasContext leo:AnswerRelevanceWikiEvalContext ;
+    leo:hasScopeGuidance leo:AnswerRelevanceWikiEvalGuidance .
+
+leo:AnswerRelevanceWikiEvalContext a leo:Context ;
+    rdfs:label "WikiEval pairwise answer comparison"@en ;
+    rdfs:comment "The study uses questions and answers based on Wikipedia pages, including answers prompted to be incomplete; annotators compare answers for relevance."@en .
+
+leo:QuestionAnswering a leo:Task ; rdfs:label "Question Answering"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:AnswerRelevanceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting answer relevance"@en ;
+    leo:hasBestValueInterpretation "A higher score indicates closer embedding similarity between generated questions and the original question, interpreted as greater answer relevance; it does not establish factual correctness." ;
+    leo:hasWorstValueInterpretation "A lower score indicates weaker similarity between the generated questions and the original question, interpreted as less answer relevance; it does not by itself identify why." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 3, Answer relevance."@en .
+
+leo:AnswerRelevanceScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Answer relevance in RAG"@en ;
+    leo:hasMetricScopeInterpretation "Answer relevance estimates whether a generated answer directly addresses the question, penalizing incomplete or redundant answers. It assesses the generation component without a human reference answer." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper sections 1 and 3."@en .
+
+leo:AnswerRelevanceWikiEvalGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Answer relevance in the WikiEval study"@en ;
+    leo:hasMetricScopeInterpretation "The paper reports 0.78 agreement accuracy with human preferences in pairwise answer comparisons on WikiEval. This is a study result, not a general accuracy guarantee." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper sections 4-5, table 4."@en .
+
+leo:AnswerRelevanceQuestionGenerationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Generated-question quality"@en ;
+    leo:hasPitfallInterpretation "LLM-generated hypothetical questions may contain errors or bias, affecting the relevance estimate." .
+
+leo:AnswerRelevanceGroundingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Relevance is not faithfulness"@en ;
+    leo:hasPitfallInterpretation "The score does not check whether the answer is grounded in the retrieved context or factually correct. An on-topic answer may still hallucinate." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 3 distinguishes faithfulness from answer relevance."@en .
+
+leo:AnswerRelevanceFormulaPitfall a leo:PitfallGuidance ;
+    rdfs:label "Different answer relevance definitions"@en ;
+    leo:hasPitfallInterpretation "A ratio of relevant statements to total statements is a different definition from the paper's mean question-embedding cosine similarity; the two should not be treated as the same calculation." .
+
+leo:AnswerRelevanceEmptyQuestionsPitfall a leo:PitfallGuidance ;
+    rdfs:label "No generated questions"@en ;
+    leo:hasPitfallInterpretation "The printed mean divides by the number of generated questions and is undefined when that number is zero. The paper does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 3, equation 1."@en .
+
+leo:RAGASEvaluatorReproducibilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "RAGAS evaluator reproducibility"@en ;
+    leo:hasPitfallInterpretation "LLM-based evaluation can vary across runs or after an underlying API changes. The paper reports that structured JSON output improved consistency across successive runs; record the evaluator configuration when comparing results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 5.1."@en .

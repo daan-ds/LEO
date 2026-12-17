@@ -1,0 +1,171 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:DAE a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "DAE" ;
+    rdfs:label "Dependency Arc Entailment"@en ;
+    rdfs:comment "DAE estimates the factual consistency of generated text by judging whether the semantic relationships expressed by selected dependency arcs are entailed by the input."@en ;
+    leo:hasUnderlyingTechnique leo:DependencyArcEntailment ;
+    leo:hasSource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    leo:hasInput leo:DAEInput ;
+    leo:hasOutput leo:DAEArcLabelOutput, leo:DAEArcProbabilityOutput, leo:DAESentenceOutput ;
+    leo:appliedWithinEvaluationScope leo:DAESummarizationScope, leo:DAEParaphraseScope, leo:DAEStudyScope ;
+    leo:hasMetricGuidance leo:DAESummarizationGuidance, leo:DAEParaphraseGuidance, leo:DAEStudyGuidance ;
+    leo:hasPitfallGuidance leo:DAEParsingPitfall, leo:DAEOmissionPitfall, leo:DAENegationPitfall,
+        leo:DAERewritingPitfall, leo:DAETrainingPitfall, leo:DAEEmptyArcsPitfall,
+        leo:DAESummaryAggregationPitfall .
+
+leo:DependencyArcEntailment a leo:UnderlyingTechnique ;
+    rdfs:label "Dependency arc entailment"@en ;
+    rdfs:comment "Parses a generated sentence and predicts whether the relationship expressed by each selected dependency arc is supported by an input text."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2020.findings-emnlp.322/> a leo:PublishedSource ;
+    rdfs:label "Evaluating Factuality in Generation with Dependency-level Entailment"@en ;
+    rdfs:comment "Findings of EMNLP 2020, pages 3592-3603."@en ;
+    leo:hasAuthor leo:TanyaGoyal, leo:GregDurrett ;
+    leo:publishedOn "2020-11"^^xsd:gYearMonth .
+
+leo:TanyaGoyal a foaf:Person ; foaf:name "Tanya Goyal" .
+leo:GregDurrett a foaf:Person ; foaf:name "Greg Durrett" .
+
+# 3. Input Prerequisites
+leo:DAEInput a leo:MetricInput ;
+    rdfs:label "DAE input requirements"@en ;
+    rdfs:comment "A source input and a generated sentence are needed, along with a dependency parser and trained arc-entailment classifier. No gold reference summary is required at scoring time."@en ;
+    rdfs:comment "The paper's reported summary-ranking experiment compares each generated summary sentence with a source sentence. Handling or preprocessing a full source document is not specified by that experiment."@en ;
+    leo:requiresInputText leo:DAESource, leo:DAEGeneratedSentence .
+
+leo:DAESource a leo:InputText ; rdfs:label "Source input text"@en .
+leo:DAEGeneratedSentence a leo:InputText ;
+    rdfs:label "Generated sentence"@en ;
+    rdfs:comment "The generated sentence need not have been produced by an LLM."@en .
+
+# 4. Output Specification
+leo:DAEArcLabelOutput a leo:TextualOutput ;
+    rdfs:label "Dependency arc entailment labels"@en ;
+    rdfs:comment "The classifier makes a binary entailed or non-entailed decision for each selected generated-sentence arc. Neutral and contradictory relations are both treated as non-entailed."@en .
+
+leo:DAEArcProbabilityOutput a leo:NumericOutput ;
+    rdfs:label "Dependency arc entailment probability"@en ;
+    rdfs:comment "The model produces entailment label probabilities for individual selected arcs. These can help localize potentially unsupported relationships."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:DAEArcOutputGuidance .
+
+leo:DAESentenceOutput a leo:NumericOutput ;
+    rdfs:label "Sentence-level DAE score"@en ;
+    rdfs:comment "The paper computes sentence factuality by averaging entailment scores over the selected dependency arcs in the generated sentence. It does not explicitly identify whether the averaged scores are hard decisions or probabilities."@en ;
+    rdfs:comment "Its experiments use mean pooling rather than minimum pooling, which the paper reports to be unstable. Stanford enhanced dependencies are filtered to exclude punct, det, case, aux, auxpass, dep, cop and mark arcs."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:DAESentenceOutputGuidance .
+
+# 5. Evaluation Scope
+leo:DAESummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Summary sentence factual consistency"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:FactualConsistency ;
+    leo:hasScopeGuidance leo:DAESummarizationGuidance .
+
+leo:DAEParaphraseScope a leo:EvaluationScope ;
+    rdfs:label "Paraphrase factual consistency"@en ;
+    leo:hasTask leo:ParaphraseGeneration ;
+    leo:hasConcern leo:FactualConsistency ;
+    leo:hasScopeGuidance leo:DAEParaphraseGuidance .
+
+leo:DAEStudyScope a leo:EvaluationScope ;
+    rdfs:label "DAE summary and paraphrase ranking studies"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    leo:hasTask leo:Summarization, leo:ParaphraseGeneration ;
+    leo:hasConcern leo:FactualConsistency ;
+    leo:hasContext leo:DAEStudyContext ;
+    leo:hasScopeGuidance leo:DAEStudyGuidance .
+
+leo:DAEStudyContext a leo:Context ;
+    rdfs:label "CNN/DailyMail summary ranking and ParaNMT paraphrase ranking"@en ;
+    rdfs:comment "The study ranks pairs of generated sentences using source sentences from the CNN/DailyMail summary-ranking benchmark and a ParaNMT-derived paraphrase test. These are study conditions, not universal restrictions."@en .
+
+leo:Summarization a leo:Task ; rdfs:label "Summarization"@en .
+leo:ParaphraseGeneration a leo:Task ; rdfs:label "Paraphrase generation"@en .
+leo:FactualConsistency a leo:Concern ; rdfs:label "Factual consistency"@en .
+
+# 6. Interpretation Guidance
+leo:DAEArcOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting arc entailment probabilities"@en ;
+    leo:hasBestValueInterpretation "An entailment probability near 1 indicates strong model-estimated support for the relationship expressed by the arc, not proof of entailment." ;
+    leo:hasWorstValueInterpretation "An entailment probability near 0 indicates weak model-estimated support for the relationship expressed by the arc; the prediction can still be mistaken." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 3 and 7.2."@en .
+
+leo:DAESentenceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting sentence-level DAE"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates high average estimated entailment over the selected arcs. It does not prove perfect factual consistency or coverage of omitted source information." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates low average estimated entailment over the selected arcs. It does not prove that every relation is unsupported or that the whole sentence is hallucinated." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 3 and 7.2."@en .
+
+leo:DAESummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "DAE for summary consistency"@en ;
+    leo:hasMetricScopeInterpretation "DAE estimates whether relationships expressed in a generated summary sentence are supported by the input, without a gold reference summary. The paper uses its sentence-level score to rank candidate summary sentences." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 2-3 and 6.1."@en .
+
+leo:DAEParaphraseGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "DAE for paraphrase consistency"@en ;
+    leo:hasMetricScopeInterpretation "DAE can score a generated paraphrase against its input and use the resulting sentence score to rank candidates by estimated factual consistency." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 3 and 6.2."@en .
+
+leo:DAEStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "DAE ranking study results"@en ;
+    leo:hasMetricScopeInterpretation "In the reported pairwise ranking experiments, the ELECTRA-based DAE model achieved 83.6% accuracy on the summary benchmark and 79.0% on the paraphrase test. These are study-specific results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 5.2-5.3 and 6.1-6.2, tables 4-5."@en .
+
+leo:DAEParsingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Dependency representation errors"@en ;
+    leo:hasPitfallInterpretation "Errors in dependency parsing or incomplete representation of semantic relations can lead to incorrect factual consistency assessments." .
+
+leo:DAEOmissionPitfall a leo:PitfallGuidance ;
+    rdfs:label "Omitted source information"@en ;
+    leo:hasPitfallInterpretation "The method assesses arcs present in the generated output and cannot assess source information omitted from it. A high score can therefore accompany an incomplete output." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 2 and 7.2."@en .
+
+leo:DAENegationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Negation and quantification"@en ;
+    leo:hasPitfallInterpretation "The paper notes that dependency arcs are not themselves marked with negation or quantification, so those aspects must be handled through the contextualized sentence representation." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper section 7.2."@en .
+
+leo:DAERewritingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Uneven performance across rewrites"@en ;
+    leo:hasPitfallInterpretation "The paper observes different error rates across rewriting types, including difficulty with some synonym replacements. Scores may therefore be less suitable for comparing different kinds of rewriting." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper section 7.2."@en .
+
+leo:DAETrainingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Noisy arc supervision"@en ;
+    leo:hasPitfallInterpretation "The model uses automatically derived arc labels and paraphrase data constructed through noisy backtranslation. Incorrect training labels and paraphrases can affect its predictions." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper sections 4, 5.1 and 7.2."@en .
+
+leo:DAEEmptyArcsPitfall a leo:PitfallGuidance ;
+    rdfs:label "No selected dependency arcs"@en ;
+    leo:hasPitfallInterpretation "The sentence score divides by the number of selected arcs and is undefined when none remain. The paper does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper section 3 and appendix A."@en .
+
+leo:DAESummaryAggregationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Multi-sentence summary aggregation"@en ;
+    leo:hasPitfallInterpretation "The paper defines a score for a generated sentence but does not specify how to aggregate sentence scores for a multi-sentence summary." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.findings-emnlp.322/> ;
+    rdfs:comment "Paper section 3."@en .

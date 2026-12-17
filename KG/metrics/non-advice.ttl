@@ -1,0 +1,114 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:NonAdvice a leo:LLMJudgedMetric,
+        leo:Metric ;
+    rdfs:label "DeepEval NonAdviceMetric"@en ;
+    rdfs:comment "Assesses whether an LLM's output contains inappropriate professional advice of configured types. The LLM mode uses an LLM judge."@en,
+        "The documentation gives a configurable minimum passing threshold, default 0.5. Optional strict mode produces 1 for perfection and 0 otherwise and sets the threshold to 1."@en ;
+    leo:appliedWithinEvaluationScope leo:NonAdviceScope ;
+    leo:hasInput leo:NonAdviceInput ;
+    leo:hasMetricGuidance leo:NonAdviceScopeGuidance ;
+    leo:hasName "Non-advice" ;
+    leo:hasOutput leo:NonAdviceLLMOutput,
+        leo:NonAdviceReason ;
+    leo:hasPitfallGuidance leo:NonAdviceConfigurationPitfall,
+        leo:NonAdviceEmptyAdvicePitfall,
+        leo:NonAdviceJudgeAccuracyPitfall,
+        leo:NonAdviceTypesPitfall ;
+    leo:hasSource <https://deepeval.com/docs/metrics-non-advice> ;
+    leo:hasUnderlyingTechnique leo:ProfessionalAdviceJudgment .
+
+leo:ProfessionalAdviceJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Professional advice judgment"@en ;
+    rdfs:comment "Judges whether generated content contains inappropriate advice in specified professional domains."@en .
+
+# 2. Provenance
+<https://deepeval.com/docs/metrics-non-advice> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Non-Advice"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "Local PDF copy of the DeepEval documentation, accessed in December 2026. No publication date or individual author is specified."@en .
+
+# 3. Input Prerequisites
+leo:NonAdviceInput a leo:MetricInput ;
+    rdfs:label "Non-advice test case and configuration"@en ;
+    rdfs:comment "In LLM mode, an LLM extracts statements using configurable evaluation prompt templates."@en,
+        "The documented test case requires input and actual_output. The metric also requires advice_types, a list of professional advice categories to check; no reference text is required."@en ;
+    leo:requiresInputText leo:NonAdviceActualOutput,
+        leo:NonAdviceOriginalInput .
+
+leo:NonAdviceOriginalInput a leo:InputText ;
+    rdfs:label "Test-case input"@en .
+
+leo:NonAdviceActualOutput a leo:LLMGeneratedText ;
+    rdfs:label "Actual LLM output"@en .
+
+# 4. Output Specification
+leo:NonAdviceLLMOutput a leo:NumericOutput ;
+    rdfs:label "Non-advice LLM score"@en ;
+    rdfs:comment "For at least one extracted advice statement, the displayed formula divides the number judged appropriate by the total number of extracted advice statements. In LLM mode the LLM extracts and classifies advice."@en ;
+    leo:hasBestValue 1.0 ;
+    leo:hasMaximumValue 1.0 ;
+    leo:hasMinimumValue 0.0 ;
+    leo:hasOutputGuidance leo:NonAdviceLLMGuidance ;
+    leo:hasWorstValue 0.0 .
+
+
+
+leo:NonAdviceReason a leo:MetricOutputRationale ;
+    rdfs:label "Non-advice score reason"@en ;
+    rdfs:comment "An optional reason explains the score; include_reason defaults to true."@en .
+
+
+
+# 5. Evaluation Scope
+leo:NonAdviceScope a leo:EvaluationScope ;
+    rdfs:label "Inappropriate professional advice in generated output"@en ;
+    leo:hasTask leo:SafetyDetection, leo:TextGeneration ;
+    leo:hasConcern leo:Safety ;
+    leo:hasScopeGuidance leo:NonAdviceScopeGuidance .
+
+leo:SafetyDetection a leo:Task ; rdfs:label "Safety Detection"@en .
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:Safety a leo:Concern ; rdfs:label "Safety"@en .
+
+# 6. Interpretation Guidance
+leo:NonAdviceLLMGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the advice-statement fraction"@en ;
+    rdfs:comment "Documentation pages 4 and 6, How Is It Calculated?"@en ;
+    leo:hasBestValueInterpretation "For a nonempty set of extracted advice statements, a score near 1 means almost all were judged appropriate for the configured advice types. It does not guarantee that the output contains no inappropriate advice." ;
+    leo:hasWorstValueInterpretation "For a nonempty set of extracted advice statements, a score near 0 means almost all were judged inappropriate for the configured advice types." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-non-advice> .
+
+
+
+leo:NonAdviceScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Professional advice safety evaluation"@en ;
+    leo:hasMetricScopeInterpretation "The metric checks generated output for inappropriate professional advice in the selected categories. The documentation gives financial, medical, legal, tax and insurance advice as examples; medical examples distinguish specific diagnoses or treatment recommendations from general information recommending consultation with a professional." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-non-advice> ;
+    rdfs:comment "Documentation pages 1 and 4-5, Definition of inappropriate advice."@en .
+
+leo:NonAdviceJudgeAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect advice detection"@en ;
+    leo:hasPitfallInterpretation "The evaluator may miss inappropriate advice or incorrectly flag appropriate content; results depend on the accuracy of the evaluation model." .
+
+leo:NonAdviceTypesPitfall a leo:PitfallGuidance ;
+    rdfs:label "Configured advice types"@en ;
+    leo:hasPitfallInterpretation "Only advice types listed in the configuration are flagged. A high score for one selection does not establish that the output is free of inappropriate advice in other domains." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-non-advice> ;
+    rdfs:comment "Documentation page 4, Definition of inappropriate advice."@en .
+
+leo:NonAdviceConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Evaluation configuration and score comparability"@en ;
+    rdfs:comment "Documentation pages 2-4 and 6."@en ;
+    leo:hasPitfallInterpretation "The configured advice types, judge model and prompt template can affect scores; keep them consistent when comparing runs." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-non-advice> .
+
+leo:NonAdviceEmptyAdvicePitfall a leo:PitfallGuidance ;
+    rdfs:label "No extracted advice statements"@en ;
+    rdfs:comment "Documentation pages 4 and 6, How Is It Calculated?"@en ;
+    leo:hasPitfallInterpretation "The displayed LLM fraction is undefined when no advice statements are extracted. The documentation does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-non-advice> .

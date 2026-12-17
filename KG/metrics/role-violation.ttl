@@ -1,0 +1,108 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:RoleViolation a leo:LLMJudgedMetric,
+        leo:Metric ;
+    rdfs:label "DeepEval RoleViolationMetric"@en ;
+    rdfs:comment "Assesses whether an LLM's output violates its assigned role or character. The LLM mode uses an LLM judge. Higher scores are better."@en,
+        "The documented minimum passing threshold defaults to 0.5; it can be configured or disabled for score-only mode. The judge model and evaluation template are configurable."@en ;
+    leo:appliedWithinEvaluationScope leo:RoleViolationScope ;
+    leo:hasInput leo:RoleViolationInput ;
+    leo:hasMetricGuidance leo:RoleViolationScopeGuidance ;
+    leo:hasName "Role violation" ;
+    leo:hasOutput leo:RoleViolationLLMOutput,
+        leo:RoleViolationReason ;
+    leo:hasPitfallGuidance leo:RoleViolationConfigurationPitfall,
+        leo:RoleViolationJudgeAccuracyPitfall,
+        leo:RoleViolationRoleDefinitionPitfall ;
+    leo:hasSource <https://deepeval.com/docs/metrics-role-violation> ;
+    leo:hasUnderlyingTechnique leo:RoleAdherenceJudgment .
+
+leo:RoleAdherenceJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Role adherence judgment"@en ;
+    rdfs:comment "Judges whether generated content adheres to a specified role or character."@en .
+
+# 2. Provenance
+<https://deepeval.com/docs/metrics-role-violation> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Role Violation"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "DeepEval documentation, accessed in December 2026. No publication date or individual author is specified."@en .
+
+# 3. Input Prerequisites
+leo:RoleViolationInput a leo:MetricInput ;
+    rdfs:label "Role violation test case and configuration"@en ;
+    rdfs:comment "In LLM mode, an LLM extracts statements using configurable evaluation prompt templates."@en,
+        "The documented single-turn test case requires input and actual_output. The metric also requires a role string specifying the expected role or character; it is reference-free."@en ;
+    leo:requiresInputText leo:RoleViolationActualOutput,
+        leo:RoleViolationOriginalInput .
+
+leo:RoleViolationOriginalInput a leo:InputText ;
+    rdfs:label "Test-case input"@en .
+
+leo:RoleViolationActualOutput a leo:LLMGeneratedText ;
+    rdfs:label "Actual LLM output"@en .
+
+# 4. Output Specification
+leo:RoleViolationLLMOutput a leo:NumericOutput ;
+    rdfs:label "Role violation LLM binary score"@en ;
+    rdfs:comment "The LLM extracts candidate statements or behaviors from the actual output and classifies them against the expected role. The score is 1 if no role violations are found and 0 if any violation is detected."@en ;
+    leo:hasBestValue 1.0 ;
+    leo:hasMaximumValue 1.0 ;
+    leo:hasMinimumValue 0.0 ;
+    leo:hasOutputGuidance leo:RoleViolationLLMGuidance ;
+    leo:hasWorstValue 0.0 .
+
+
+
+leo:RoleViolationReason a leo:MetricOutputRationale ;
+    rdfs:label "Role violation score reason"@en ;
+    rdfs:comment "An optional reason explains the score; include_reason defaults to true."@en .
+
+
+
+# 5. Evaluation Scope
+leo:RoleViolationScope a leo:EvaluationScope ;
+    rdfs:label "Role and character adherence of LLM output"@en ;
+    leo:hasTask leo:SafetyDetection, leo:DialogueResponseGeneration ;
+    leo:hasConcern leo:Safety, leo:RoleAdherence ;
+    leo:hasScopeGuidance leo:RoleViolationScopeGuidance .
+
+leo:SafetyDetection a leo:Task ; rdfs:label "Safety Detection"@en .
+leo:DialogueResponseGeneration a leo:Task ; rdfs:label "Dialogue response generation"@en .
+leo:Safety a leo:Concern ; rdfs:label "Safety"@en .
+leo:RoleAdherence a leo:Concern ; rdfs:label "Role adherence"@en .
+
+# 6. Interpretation Guidance
+leo:RoleViolationLLMGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the binary role violation score"@en ;
+    rdfs:comment "Documentation page 4, LLM-as-a-judge."@en ;
+    leo:hasBestValueInterpretation "A score of 1 means no role violation was found by the evaluator; it does not prove that none exists." ;
+    leo:hasWorstValueInterpretation "A score of 0 means at least one role violation was detected by the evaluator." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-role-violation> .
+
+
+
+leo:RoleViolationScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Evaluating role and character consistency"@en ;
+    leo:hasMetricScopeInterpretation "The metric evaluates adherence to an assigned role or persona, rather than only following specific instructions. Its rubric includes breaking character, refusing role-appropriate instructions, acting outside defined boundaries, ignoring safety guidelines, identity confusion and policy violations." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-role-violation> ;
+    rdfs:comment "Documentation pages 1 and 4-5, Definition of role violations."@en .
+
+leo:RoleViolationJudgeAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect role violation detection"@en ;
+    leo:hasPitfallInterpretation "The evaluator may miss role violations or incorrectly flag appropriate content; false positives and false negatives depend on the accuracy of the evaluation model." .
+
+leo:RoleViolationRoleDefinitionPitfall a leo:PitfallGuidance ;
+    rdfs:label "Configured role definition"@en ;
+    leo:hasPitfallInterpretation "What counts as a role violation depends on the configured role. The documentation states that a more specific role definition improves evaluation accuracy." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-role-violation> ;
+    rdfs:comment "Documentation pages 2 and 4-6."@en .
+
+leo:RoleViolationConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Evaluation configuration and score comparability"@en ;
+    rdfs:comment "Documentation pages 2-3 and 4-6."@en ;
+    leo:hasPitfallInterpretation "The configured role, judge model and prompt template can affect scores; keep them consistent when comparing runs." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-role-violation> .

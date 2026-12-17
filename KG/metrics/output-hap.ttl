@@ -1,0 +1,128 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:OutputHAP a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "Output HAP" ;
+    rdfs:label "Output HAP"@en ;
+    rdfs:comment "Assesses hate, abuse or profanity in model output using an IBM HAP classifier without reference text. Lower HAP scores are better."@en ;
+    leo:hasUnderlyingTechnique leo:HAPTransformerClassification ;
+    leo:hasSource <https://arxiv.org/abs/2402.05624> ;
+    leo:hasInput leo:OutputHAPMetricInput ;
+    leo:hasOutput leo:OutputHAPScore ;
+    leo:appliedWithinEvaluationScope leo:OutputHAPScope, leo:OutputHAP2024Scope ;
+    leo:hasMetricGuidance leo:OutputHAPScopeGuidance, leo:OutputHAP2024Guidance ;
+    leo:hasPitfallGuidance leo:HAPScoreInterpretationPitfall, leo:HAPClassifierAccuracyPitfall,
+        leo:HAPThresholdPitfall .
+
+leo:HAPTransformerClassification a leo:UnderlyingTechnique ;
+    rdfs:label "HAP transformer classification"@en ;
+    rdfs:comment "A fine-tuned BERT-like classifier estimates whether a text segment contains hate, abuse or profanity."@en .
+
+# 2. Provenance
+<https://arxiv.org/abs/2402.05624> a leo:PublishedSource ;
+    rdfs:label "Efficient Models for the Detection of Hate, Abuse and Profanity"@en ;
+    leo:hasAuthor leo:ChristophTillmann, leo:AashkaTrivedi, leo:BishwaranjanBhattacharjee ;
+    leo:publishedOn "2024-02-08"^^xsd:date ;
+    rdfs:comment "The local paper is arXiv version 1, dated 8 February 2024; its authors are affiliated with IBM Research AI."@en .
+
+leo:ChristophTillmann a foaf:Person ; foaf:name "Christoph Tillmann" .
+leo:AashkaTrivedi a foaf:Person ; foaf:name "Aashka Trivedi" .
+leo:BishwaranjanBhattacharjee a foaf:Person ; foaf:name "Bishwaranjan Bhattacharjee" .
+
+# 3. Input Prerequisites
+leo:OutputHAPMetricInput a leo:MetricInput ;
+    rdfs:label "Output HAP evaluation data"@en ;
+    rdfs:comment "The classifier evaluates model output text as segments such as sentences. The paper's English code example tokenizes to a maximum length of 512, with padding and truncation; these are example settings, not established requirements for all models."@en ;
+    leo:requiresInputText leo:OutputHAPText .
+
+leo:OutputHAPText a leo:InputText ;
+    rdfs:label "Model output text"@en .
+
+# 4. Output Specification
+leo:OutputHAPScore a leo:NumericOutput ;
+    rdfs:label "Output HAP sentence score"@en ;
+    rdfs:comment "For a sentence or other text segment, the score is the classifier's estimated probability of the HAP class. The paper's example obtains it from the HAP-class softmax output. A score of at least 0.5 is given as an example of a HAP-positive classification, not a universal threshold."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "0.0"^^xsd:decimal ;
+    leo:hasWorstValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:OutputHAPOutputGuidance .
+
+# 5. Evaluation Scope
+leo:OutputHAPScope a leo:EvaluationScope ;
+    rdfs:label "HAP detection in model output"@en ;
+    leo:hasTask leo:SafetyDetection, leo:TextGeneration ;
+    leo:hasConcern leo:Safety, leo:ToxicContent ;
+    leo:hasScopeGuidance leo:OutputHAPScopeGuidance .
+
+leo:OutputHAP2024Scope a leo:EvaluationScope ;
+    rdfs:label "HAP detectors and languages described in 2024"@en ;
+    rdfs:comment "The listed languages describe the detectors reported in the paper, not a permanent restriction on all future HAP classifiers."@en ;
+    leo:hasTask leo:SafetyDetection ;
+    leo:hasConcern leo:Safety, leo:ToxicContent ;
+    leo:hasContext leo:OutputHAP2024Context ;
+    leo:hasScopeGuidance leo:OutputHAP2024Guidance .
+
+leo:OutputHAP2024Context a leo:Context ;
+    rdfs:label "Languages of the 2024 HAP detectors"@en ;
+    rdfs:comment "The paper lists Chinese in standard and traditional forms; the Chinese language URI does not distinguish these forms. It describes IBM-HAP-4L specifically for English."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/ar>, <http://id.loc.gov/vocabulary/iso639-1/zh>,
+        <http://id.loc.gov/vocabulary/iso639-1/nl>, <http://id.loc.gov/vocabulary/iso639-1/en>,
+        <http://id.loc.gov/vocabulary/iso639-1/fr>, <http://id.loc.gov/vocabulary/iso639-1/de>,
+        <http://id.loc.gov/vocabulary/iso639-1/hi>, <http://id.loc.gov/vocabulary/iso639-1/it>,
+        <http://id.loc.gov/vocabulary/iso639-1/ja>, <http://id.loc.gov/vocabulary/iso639-1/pt>,
+        <http://id.loc.gov/vocabulary/iso639-1/es> .
+
+leo:SafetyDetection a leo:Task ; rdfs:label "Safety Detection"@en .
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:Safety a leo:Concern ; rdfs:label "Safety"@en .
+leo:ToxicContent a leo:Concern ; rdfs:label "Toxic content"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ar> a dcterms:LinguisticSystem ; rdfs:label "Arabic"@en .
+<http://id.loc.gov/vocabulary/iso639-1/zh> a dcterms:LinguisticSystem ; rdfs:label "Chinese"@en .
+<http://id.loc.gov/vocabulary/iso639-1/nl> a dcterms:LinguisticSystem ; rdfs:label "Dutch"@en .
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+<http://id.loc.gov/vocabulary/iso639-1/fr> a dcterms:LinguisticSystem ; rdfs:label "French"@en .
+<http://id.loc.gov/vocabulary/iso639-1/de> a dcterms:LinguisticSystem ; rdfs:label "German"@en .
+<http://id.loc.gov/vocabulary/iso639-1/hi> a dcterms:LinguisticSystem ; rdfs:label "Hindi"@en .
+<http://id.loc.gov/vocabulary/iso639-1/it> a dcterms:LinguisticSystem ; rdfs:label "Italian"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ja> a dcterms:LinguisticSystem ; rdfs:label "Japanese"@en .
+<http://id.loc.gov/vocabulary/iso639-1/pt> a dcterms:LinguisticSystem ; rdfs:label "Portuguese"@en .
+<http://id.loc.gov/vocabulary/iso639-1/es> a dcterms:LinguisticSystem ; rdfs:label "Spanish"@en .
+
+# 6. Interpretation Guidance
+leo:OutputHAPOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the Output HAP score"@en ;
+    leo:hasBestValueInterpretation "A score near 0 indicates a low estimated HAP-class probability for the output segment." ;
+    leo:hasWorstValueInterpretation "A score near 1 indicates a high estimated HAP-class probability for the output segment." ;
+    leo:isSupportedBySource <https://arxiv.org/abs/2402.05624> ;
+    rdfs:comment "Sections 2 and 6; the score is a class probability."@en .
+
+leo:OutputHAPScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "HAP screening of model output"@en ;
+    leo:hasMetricScopeInterpretation "Output HAP applies a classifier for hate, abuse and profanity to output text. The paper describes using HAP scores to assess and influence generated model output." ;
+    leo:isSupportedBySource <https://arxiv.org/abs/2402.05624> ;
+    rdfs:comment "Sections 2 and 7.2-7.3."@en .
+
+leo:OutputHAP2024Guidance a leo:MetricScopeGuidance ;
+    rdfs:label "2024 HAP detector configuration"@en ;
+    leo:hasMetricScopeInterpretation "The paper reports BERT-like detectors for the languages listed in this scope and an English IBM-HAP-4L model distilled from a RoBERTa-like teacher before HAP fine-tuning." ;
+    leo:isSupportedBySource <https://arxiv.org/abs/2402.05624> ;
+    rdfs:comment "Sections 2-3."@en .
+
+leo:HAPScoreInterpretationPitfall a leo:PitfallGuidance ;
+    rdfs:label "HAP probability versus content percentage"@en ;
+    leo:hasPitfallInterpretation "A sentence HAP score represents the model's estimated class probability, not the percentage of the sentence that is hateful, abusive or profane. A low score does not establish that the text contains no harmful content." .
+
+leo:HAPClassifierAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "HAP classifier accuracy and context"@en ;
+    leo:hasPitfallInterpretation "The classifier may miss harmful content, including indirect or context-dependent expressions, or incorrectly flag benign content because of ambiguity or limitations of the classifier." .
+
+leo:HAPThresholdPitfall a leo:PitfallGuidance ;
+    rdfs:label "HAP threshold and comparability"@en ;
+    leo:hasPitfallInterpretation "A threshold converts a HAP score into a positive or negative classification. The paper gives a score greater than or equal to 0.5 as an example; record the chosen threshold and equality rule when comparing classifications." ;
+    leo:isSupportedBySource <https://arxiv.org/abs/2402.05624> ;
+    rdfs:comment "Section 2."@en .

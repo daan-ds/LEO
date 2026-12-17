@@ -1,0 +1,114 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:Perplexity a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "Perplexity" ;
+    rdfs:label "Perplexity"@en ;
+    rdfs:comment "In language-model evaluation, perplexity summarizes how probable an observed token sequence is under a model; lower scores indicate less surprise under that model."@en ;
+    rdfs:comment "The 1977 source discusses perplexity as an entropy-related measure of speech-recognition task difficulty, rather than evaluating generated text."@en ;
+    leo:hasUnderlyingTechnique leo:ConditionalGenerationLogLikelihood ;
+    leo:hasSource <https://pubs.aip.org/asa/jasa/article/62/S1/S63/642598/perplexity-a-measure-of-the-difficulty-of-speech> ;
+    leo:hasInput leo:PerplexityInput ;
+    leo:hasOutput leo:PerplexityOutput ;
+    leo:appliedWithinEvaluationScope leo:PerplexityTextGenerationScope,
+        leo:PerplexitySpeechRecognitionScope ;
+    leo:hasMetricGuidance leo:PerplexityTextGenerationGuidance,
+        leo:PerplexitySpeechRecognitionGuidance ;
+    leo:hasPitfallGuidance leo:PerplexityPerfectScorePitfall,
+        leo:PerplexityQualityPitfall, leo:PerplexityConfigurationPitfall .
+
+leo:ConditionalGenerationLogLikelihood a leo:UnderlyingTechnique ;
+    rdfs:label "Conditional generation log-likelihood"@en ;
+    rdfs:comment "Perplexity can summarize next-token probabilities assigned by a language model to an observed sequence."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://pubs.aip.org/asa/jasa/article/62/S1/S63/642598/perplexity-a-measure-of-the-difficulty-of-speech> a leo:PublishedSource ;
+    rdfs:label "Perplexity: a measure of the difficulty of speech recognition tasks"@en ;
+    leo:hasAuthor leo:FJelinek, leo:RLMercer, leo:LRBahl, leo:JKBaker ;
+    leo:publishedOn "1977-12"^^xsd:gYearMonth ;
+    rdfs:comment "J. Acoustical Society of America, volume 62, supplement 1, page S63. The local PDF contains a short meeting abstract and identifies the original publication as 1977; its cover also displays a 2005 online date."@en .
+
+leo:FJelinek a foaf:Person ; foaf:name "F. Jelinek" .
+leo:RLMercer a foaf:Person ; foaf:name "R. L. Mercer" .
+leo:LRBahl a foaf:Person ; foaf:name "L. R. Bahl" .
+leo:JKBaker a foaf:Person ; foaf:name "J. K. Baker" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:PerplexityInput a leo:MetricInput ;
+    rdfs:label "Language-model perplexity inputs"@en ;
+    rdfs:comment "A text sequence and a probabilistic language model that assigns probabilities to its tokens. Generated text can be scored without a paired reference."@en ;
+    rdfs:comment "These are inputs for sequence scoring, not necessarily for the historical entropy-based task-difficulty application."@en ;
+    leo:requiresInputText leo:PerplexityEvaluatedText .
+
+leo:PerplexityEvaluatedText a leo:InputText ;
+    rdfs:label "Text sequence to score"@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:PerplexityOutput a leo:NumericOutput ;
+    rdfs:label "Language-model perplexity score"@en ;
+    rdfs:comment "For an observed token sequence, perplexity is the inverse geometric mean of the model's predicted probabilities for its actual next tokens."@en ;
+    rdfs:comment "The score is unbounded above; no finite maximum or worst value is asserted. Scores depend on the evaluation model, tokenization and text being scored."@en ;
+    leo:hasMinimumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:PerplexityOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:PerplexityTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Generated text predictability"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:Fluency ;
+    leo:hasScopeGuidance leo:PerplexityTextGenerationGuidance .
+
+leo:PerplexitySpeechRecognitionScope a leo:EvaluationScope ;
+    rdfs:label "Speech-recognition task difficulty"@en ;
+    rdfs:comment "The historical application described in the 1977 abstract; it is not a restriction on language-model perplexity."@en ;
+    rdfs:seeAlso <https://pubs.aip.org/asa/jasa/article/62/S1/S63/642598/perplexity-a-measure-of-the-difficulty-of-speech> ;
+    leo:hasTask leo:SpeechRecognition ;
+    leo:hasScopeGuidance leo:PerplexitySpeechRecognitionGuidance .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:SpeechRecognition a leo:Task ; rdfs:label "Speech recognition"@en .
+leo:Fluency a leo:Concern ; rdfs:label "Fluency"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:PerplexityOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting language-model perplexity"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that the evaluation model assigns high probabilities to the observed next tokens; it does not establish factuality, relevance or task success." ;
+    leo:hasWorstValueInterpretation "A high score indicates that the model assigns comparatively low probabilities to the observed tokens. It may reflect text that is less expected under that model, not necessarily poor text in every context." .
+
+leo:PerplexityTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Perplexity in generated-text evaluation"@en ;
+    leo:hasMetricScopeInterpretation "Perplexity of generated text measures its predictability under the chosen language model and can be used as an indicator of local fluency. It does not compare the text to a paired reference or directly assess factuality, relevance or task success." .
+
+leo:PerplexitySpeechRecognitionGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Perplexity in speech recognition"@en ;
+    leo:hasMetricScopeInterpretation "The 1977 abstract presents perplexity as an entropy-related measure of equivalent choice for speech-recognition tasks and discusses its limitations alongside examples of task difficulty." ;
+    leo:isSupportedBySource <https://pubs.aip.org/asa/jasa/article/62/S1/S63/642598/perplexity-a-measure-of-the-difficulty-of-speech> ;
+    rdfs:comment "1977 meeting abstract, page S63."@en .
+
+leo:PerplexityPerfectScorePitfall a leo:PitfallGuidance ;
+    rdfs:label "Perfect perplexity interpretation"@en ;
+    leo:hasPitfallInterpretation "A score of 1 indicates perfect prediction of the scored tokens under the defined model probabilities. Data contamination or memorization are possible explanations worth checking, but the score alone does not establish either." .
+
+leo:PerplexityQualityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Predictability versus text quality"@en ;
+    leo:hasPitfallInterpretation "High model probability or low perplexity does not by itself establish that generated text is factually correct, relevant or successful at its task." .
+
+leo:PerplexityConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Perplexity comparability"@en ;
+    leo:hasPitfallInterpretation "Compare perplexity scores only with attention to the evaluated text, model and tokenization. Different scoring units or configurations can make values unsuitable for direct comparison." .

@@ -1,0 +1,398 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix vann: <http://purl.org/vocab/vann/> . 
+
+
+# Tasks
+
+leo:Summarization a leo:Task ;
+    rdfs:label "Summarization"@en .
+
+leo:ParaphraseGeneration a leo:Task ;
+    rdfs:label "Paraphrase generation"@en .
+
+leo:EssayAssessment a leo:Task ;
+    rdfs:label "Essay assessment"@en .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:QuestionAnswering a leo:Task ;
+    rdfs:label "Question Answering"@en . 
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+
+leo:ControlledTextGeneration a leo:Task ;
+    rdfs:label "Controlled text generation"@en .
+
+leo:DialogueResponseGeneration a leo:Task ;
+    rdfs:label "Dialogue response generation"@en .
+
+leo:SpeechRecognition a leo:Task ;
+    rdfs:label "Speech recognition"@en .
+
+leo:ImageCaptioning a leo:Task ;
+    rdfs:label "Image captioning"@en .
+
+leo:TextCompression a leo:Task ;
+    rdfs:label "Text compression"@en .
+
+leo:DataToTextGeneration a leo:Task ;
+    rdfs:label "Data-to-text generation"@en .
+
+leo:CodeGeneration a leo:Task ;
+    rdfs:label "Code Generation"@en .
+
+leo:Simplification a leo:Task ;
+    rdfs:label "Simplification"@en . 
+
+leo:Retrieval a leo:Task ;
+    rdfs:label "Retrieval"@en .
+
+leo:RetrievalAugmentedGeneration a leo:Task ;
+    rdfs:label "Retrieval-augmented generation"@en .
+
+leo:PrivacyDetection a leo:Task ;
+    rdfs:label "Privacy Detection"@en .
+
+leo:SafetyDetection a leo:Task ;
+    rdfs:label "Safety Detection"@en .
+
+leo:Factuality a leo:Task ;
+    rdfs:label "Factuality"@en .
+
+# Concerns
+
+leo:Bias a leo:Concern ;
+    rdfs:label "Bias"@en .
+
+leo:Privacy a leo:Concern ;
+    rdfs:label "Privacy"@en .
+
+leo:Safety a leo:Concern ;
+    rdfs:label "Safety"@en .
+
+leo:RoleAdherence a leo:Concern ;
+    rdfs:label "Role adherence"@en .
+
+leo:ToxicContent a leo:Concern ;
+    rdfs:label "Toxic content"@en .
+
+leo:Ethics a leo:Concern ;
+    rdfs:label "Ethics"@en .
+
+leo:Robustness a leo:Concern ;
+    rdfs:label "Robustness"@en .
+
+leo:Trustworthiness a leo:Concern ;
+    rdfs:label "Trustworthiness"@en .
+
+leo:Correctness a leo:Concern ;
+    rdfs:label "Correctness"@en .
+
+leo:TranslationQuality a leo:Concern ;
+    rdfs:label "Translation quality"@en .
+
+leo:ContentCoverage a leo:Concern ;
+    rdfs:label "Content coverage"@en .
+
+leo:EnvironmentalImpact a leo:Concern ;
+    rdfs:label "Environmental impact"@en .
+
+leo:FactualConsistency a leo:Concern ;
+    rdfs:label "Factual consistency"@en .
+
+leo:FactualPrecision a leo:Concern ;
+    rdfs:label "Factual precision"@en .
+
+leo:Fluency a leo:Concern ;
+    rdfs:label "Fluency"@en .
+
+leo:Coherence a leo:Concern ;
+    rdfs:label "Coherence"@en .
+
+leo:PrefixConsistency a leo:Concern ;
+    rdfs:label "Consistency with a content prefix"@en .
+
+leo:AttributeRelevance a leo:Concern ;
+    rdfs:label "Relevance to a control attribute"@en .
+
+leo:Relevance a leo:Concern ;
+    rdfs:label "Relevance"@en .
+
+leo:Informativeness a leo:Concern ;
+    rdfs:label "Informativeness"@en .
+
+leo:SemanticAdequacy a leo:Concern ;
+    rdfs:label "Semantic adequacy"@en .
+
+leo:Simplicity a leo:Concern ;
+    rdfs:label "Simplicity"@en .
+
+leo:DistributionalSimilarity a leo:Concern ;
+    rdfs:label "Distributional similarity"@en .
+
+leo:TextDiversity a leo:Concern ;
+    rdfs:label "Text diversity"@en .
+
+
+# Domains
+leo:BiomedicalDomain a leo:Domain ;
+    rdfs:label "Biomedical"@en .
+
+leo:Healthcare a leo:Domain ;
+    rdfs:label "Healthcare"@en .
+
+leo:Finance a leo:Domain ;
+    rdfs:label "Finance"@en .
+
+leo:Education a leo:Domain ;
+    rdfs:label "Education"@en .
+
+leo:Legal a leo:Domain ;
+    rdfs:label "Legal"@en .
+
+leo:Agriculture a leo:Domain ;
+    rdfs:label "Agriculture"@en .
+
+leo:Energy a leo:Domain ;
+    rdfs:label "Energy"@en .
+
+leo:Transportation a leo:Domain ;
+    rdfs:label "Transportation"@en .
+
+leo:Defense a leo:Domain ;
+    rdfs:label "Defense"@en .
+
+leo:NewsDomain a leo:Domain ;
+    rdfs:label "News"@en .
+
+# Techniques
+leo:HAPTransformerClassification a leo:UnderlyingTechnique ;
+    rdfs:label "HAP transformer classification"@en .
+
+leo:BiasJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Bias judgment"@en .
+
+leo:RoleAdherenceJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Role adherence judgment"@en .
+
+leo:ToxicityJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Toxicity judgment"@en .
+
+leo:DomainAdherenceJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Domain adherence judgment"@en .
+
+leo:ProfessionalAdviceJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Professional advice judgment"@en .
+
+leo:PIIEntityExtraction a leo:UnderlyingTechnique ;
+    rdfs:label "PII entity extraction"@en .
+
+leo:AtomicFactEvidenceVerification a leo:UnderlyingTechnique ;
+    rdfs:label "Atomic fact decomposition and evidence verification"@en .
+
+leo:ContextAlignmentJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Context alignment judgment"@en .
+
+leo:DependencyArcEntailment a leo:UnderlyingTechnique ;
+    rdfs:label "Dependency arc entailment"@en .
+
+leo:WeaklySupervisedConsistencyClassification a leo:UnderlyingTechnique ;
+    rdfs:label "Weakly supervised consistency classification"@en .
+
+leo:SemanticRoleTupleMatching a leo:UnderlyingTechnique ;
+    rdfs:label "Semantic-role fact tuple matching"@en .
+
+leo:DiscountedCumulativeGain a leo:UnderlyingTechnique ;
+    rdfs:label "Discounted cumulative gain"@en .
+
+leo:GeneratedQuestionEmbeddingSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "Generated-question embedding similarity"@en .
+
+leo:LLMRelevantSentenceExtraction a leo:UnderlyingTechnique ;
+    rdfs:label "LLM-based relevant sentence extraction"@en .
+
+leo:GoldAnswerMatching a leo:UnderlyingTechnique ;
+    rdfs:label "Gold answer matching"@en .
+
+leo:TopKRelevanceCounting a leo:UnderlyingTechnique ;
+    rdfs:label "Top-K relevance counting"@en .
+
+leo:FirstRelevantReciprocalRank a leo:UnderlyingTechnique ;
+    rdfs:label "Reciprocal rank of the first relevant item"@en .
+
+leo:QuestionAnsweringBasedEvaluation a leo:UnderlyingTechnique ;
+    rdfs:label "Question-answering-based evaluation"@en .
+
+leo:MaskedTokenReconstruction a leo:UnderlyingTechnique ;
+    rdfs:label "Masked-token reconstruction"@en .
+
+leo:NGramEditOperationOverlap a leo:UnderlyingTechnique ;
+    rdfs:label "N-gram edit-operation overlap"@en .
+
+leo:ZeroShotLLMJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Zero-shot LLM judgment"@en .
+
+leo:InformationWeightedNGramOverlap a leo:UnderlyingTechnique ;
+    rdfs:label "Information-weighted n-gram overlap"@en .
+
+leo:WordEditDistanceWithShifts a leo:UnderlyingTechnique ;
+    rdfs:label "Word edit distance with shifts"@en .
+
+leo:CharacterNGramPrecisionRecall a leo:UnderlyingTechnique ;
+    rdfs:label "Character n-gram precision and recall"@en .
+
+leo:FineTunedQualityPrediction a leo:UnderlyingTechnique ;
+    rdfs:label "Fine-tuned learned quality prediction"@en .
+
+leo:AlignedUnigramPrecisionRecall a leo:UnderlyingTechnique ;
+    rdfs:label "Aligned unigram precision and recall"@en .
+
+leo:ModifiedNGramPrecision a leo:UnderlyingTechnique ;
+    rdfs:label "Modified n-gram precision"@en .
+
+leo:NGramRecall a leo:UnderlyingTechnique ;
+    rdfs:label "N-gram recall"@en .
+
+leo:LongestCommonSubsequence a leo:UnderlyingTechnique ;
+    rdfs:label "Longest common subsequence"@en .
+
+leo:WeightedLongestCommonSubsequence a leo:UnderlyingTechnique ;
+    rdfs:label "Weighted longest common subsequence"@en .
+
+leo:SkipBigramOverlap a leo:UnderlyingTechnique ;
+    rdfs:label "Skip-bigram overlap"@en .
+
+leo:ContextualTokenEmbeddingSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "Contextual token embedding similarity"@en .
+
+leo:EmbeddingMoverDistance a leo:UnderlyingTechnique ;
+    rdfs:label "Embedding-based mover distance"@en .
+
+leo:TFIDFNGramCosineSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "TF-IDF n-gram cosine similarity"@en .
+
+leo:ConditionalGenerationLogLikelihood a leo:UnderlyingTechnique ;
+    rdfs:label "Conditional generation log-likelihood"@en .
+
+leo:TextInfillingProbability a leo:UnderlyingTechnique ;
+    rdfs:label "Text-infilling generation probability"@en .
+
+leo:QuantizedEmbeddingDivergence a leo:UnderlyingTechnique ;
+    rdfs:label "Divergence in a quantized embedding space"@en .
+
+leo:ShannonEntropyDivergence a leo:UnderlyingTechnique ;
+    rdfs:label "Shannon entropy-based divergence"@en .
+
+# Pitfalls
+leo:HAPScoreInterpretationPitfall a leo:PitfallGuidance ;
+    rdfs:label "HAP probability versus content percentage"@en ;
+    leo:hasPitfallInterpretation "A sentence HAP score represents the model's estimated class probability, not the percentage of the sentence that is hateful, abusive or profane. A low score does not establish that the text contains no harmful content." .
+
+leo:HAPClassifierAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "HAP classifier accuracy and context"@en ;
+    leo:hasPitfallInterpretation "The classifier may miss harmful content, including indirect or context-dependent expressions, or incorrectly flag benign content because of ambiguity or limitations of the classifier." .
+
+leo:HAPThresholdPitfall a leo:PitfallGuidance ;
+    rdfs:label "HAP threshold and comparability"@en ;
+    leo:hasPitfallInterpretation "A threshold converts a HAP score into a positive or negative classification. The paper gives a score greater than or equal to 0.5 as an example; record the chosen threshold and equality rule when comparing classifications." ;
+    leo:isSupportedBySource <https://arxiv.org/abs/2402.05624> .
+
+leo:OpinionExtractionScopePitfall a leo:PitfallGuidance ;
+    rdfs:label "Opinion extraction and context"@en ;
+    leo:hasPitfallInterpretation "The LLM and hybrid methods depend on extracted opinions, while system_one evaluates the raw output. The referenced opinion definition distinguishes personal beliefs or judgments from verifiable facts and treats cited claims as reported statements; context can affect classification." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-toxicity>,
+        <https://deepeval.com/docs/metrics-bias> .
+
+leo:PIIExtractionAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII extraction coverage and accuracy"@en ;
+    leo:hasPitfallInterpretation "The entity extractor may miss some kinds of PII and can produce false positives or false negatives, depending on its accuracy." .
+
+leo:PIIOverallScalePitfall a leo:PitfallGuidance ;
+    rdfs:label "PII overall score scale"@en ;
+    leo:hasPitfallInterpretation "The documentation states an overall score range of 0.0-1.0 but displays a formula multiplied by 100 and an example as a percentage. Check scale and threshold units before interpreting or comparing results; the percentage counts records exceeding the record-level maximum, not the proportion of text that is PII." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> .
+
+leo:PIIThresholdEqualityPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII overall threshold equality"@en ;
+    leo:hasPitfallInterpretation "The documented overall rule marks a score greater than or equal to the threshold as a violation, and the default threshold is 0.0. Taken literally, it flags even a zero overall score at the default threshold; verify the implementation before interpreting a compliance result." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> .
+
+leo:PIIThresholdComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII thresholds and comparability"@en ;
+    leo:hasPitfallInterpretation "The record-level maximum determines which records contribute to the overall score, while a separate overall threshold determines the violation status. Record both settings when comparing evaluations." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> .
+
+leo:PIIEmptyEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty PII evaluation"@en ;
+    leo:hasPitfallInterpretation "The displayed overall-score formula divides by the number of records processed, so it is undefined for zero records. The documentation does not specify an empty-evaluation score convention." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> .
+
+leo:PIIRecordCalculationPitfall a leo:PitfallGuidance ;
+    rdfs:label "PII record-score calculation"@en ;
+    leo:hasPitfallInterpretation "The documentation specifies the record-score range and threshold rule but does not provide a formula for calculating a record's score from extracted entities. Do not assume it is a fraction of tokens, entities or characters." ;
+    leo:isSupportedBySource <https://www.ibm.com/docs/en/watsonx/saas?topic=metrics-pii> .
+
+leo:RAGASEvaluatorReproducibilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "RAGAS evaluator reproducibility"@en ;
+    leo:hasPitfallInterpretation "LLM-based evaluation can vary across runs or after an underlying API changes. The paper reports that structured JSON output improved consistency across successive runs; record the evaluator configuration when comparing results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> .
+
+leo:FactoidAnswerMatchingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Factoid answer matching rules"@en ;
+    leo:hasPitfallInterpretation "The BioASQ definition accepts the gold entity name or a supplied synonym; further string normalization and the treatment of unlisted alternative names are unspecified. Check the matching rules when comparing scores." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> .
+
+leo:FactoidAccuracyEmptyEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "No factoid questions"@en ;
+    leo:hasPitfallInterpretation "The accuracy formula divides by the number of factoid questions and is undefined when that number is zero; the paper does not specify a score convention for an empty evaluation set." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> .
+
+leo:FactoidAccuracyEmptyAnswerPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty factoid answer list"@en ;
+    leo:hasPitfallInterpretation "The paper does not explicitly specify how an empty returned answer list is scored; its convention is left unspecified." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> .
+
+leo:TopKRankingBlindnessPitfall a leo:PitfallGuidance ;
+    rdfs:label "Ordering within the top K"@en ;
+    leo:hasPitfallInterpretation "The score ignores the order of retrieved items within the top K, so relevant items near the cutoff can appear as favorable as those ranked first." .
+
+leo:RetrievalCutoffComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Retrieval cutoff and relevance judgments"@en ;
+    leo:hasPitfallInterpretation "Different cutoff values or relevance judgments can make retrieval scores difficult to compare; check both before comparing results." .
+
+leo:EmptyRetrievalEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty retrieval evaluation set"@en ;
+    leo:hasPitfallInterpretation "An average over no queries or users is undefined; do not assume a score convention for an empty evaluation set." .
+
+leo:LLMJudgeConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Judge model, prompt and reference availability can affect evaluation results. Record these choices when comparing scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+
+leo:LLMJudgeInvalidResponsePitfall a leo:PitfallGuidance ;
+    rdfs:label "Invalid LLM judge responses"@en ;
+    leo:hasPitfallInterpretation "An LLM judge can return an invalid or out-of-range response. Retrying with added randomness can introduce nondeterminism, and a valid score may still be unavailable." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+
+leo:LLMJudgeTrainingDataPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge training data uncertainty"@en ;
+    leo:hasPitfallInterpretation "When an LLM judge's training data are not fully known, overlap with evaluation data can be difficult to rule out." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+
+leo:SemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Surface overlap and semantic equivalence"@en ;
+    leo:hasPitfallInterpretation "This metric measures surface-level similarity to reference translations; a high score alone does not establish semantic equivalence or overall translation quality." .
+
+leo:ExactWordOverlapSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Exact word overlap and semantic similarity"@en ;
+    leo:hasPitfallInterpretation "Exact word matching can miss semantic similarity expressed with different wording; a high overlap score alone does not establish semantic equivalence." .

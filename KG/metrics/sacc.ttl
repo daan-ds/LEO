@@ -1,0 +1,161 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:SaCC a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "SaCC" ;
+    rdfs:label "Strict accuracy (SaCC)"@en ;
+    rdfs:comment "Strict accuracy measures how often the first ranked factoid answer matches the gold answer or an accepted synonym."@en ;
+    leo:hasUnderlyingTechnique leo:GoldAnswerMatching ;
+    leo:hasSource <https://link.springer.com/article/10.1186/s12859-015-0564-6> ;
+    leo:hasInput leo:SaCCInput ;
+    leo:hasOutput leo:SaCCFraction, leo:SaCCPercentage ;
+    leo:appliedWithinEvaluationScope leo:SaCCFactoidScope, leo:SaCCBioASQScope ;
+    leo:hasMetricGuidance leo:SaCCFactoidGuidance, leo:SaCCBioASQGuidance ;
+    leo:hasPitfallGuidance leo:FactoidAnswerMatchingPitfall, leo:FactoidAccuracyEmptyEvaluationPitfall,
+        leo:FactoidAccuracyEmptyAnswerPitfall, leo:SaCCTopAnswerPitfall .
+
+leo:GoldAnswerMatching a leo:UnderlyingTechnique ;
+    rdfs:label "Gold answer matching"@en ;
+    rdfs:comment "Compares a candidate answer with a gold answer and any accepted alternatives."@en .
+
+# 2. Provenance
+<https://link.springer.com/article/10.1186/s12859-015-0564-6> a leo:PublishedSource ;
+    rdfs:label "An overview of the BIOASQ large-scale biomedical semantic indexing and question answering competition"@en ;
+    rdfs:comment "BMC Bioinformatics 16, article 138, 2015."@en ;
+    leo:hasAuthor leo:GeorgeTsatsaronis, leo:GeorgiosBalikas, leo:ProdromosMalakasiotis,
+        leo:IoannisPartalas, leo:MatthiasZschunke, leo:MichaelRAlvers, leo:DirkWeissenborn,
+        leo:AnastasiaKrithara, leo:SergiosPetridis, leo:DimitrisPolychronopoulos,
+        leo:YannisAlmirantis, leo:JohnPavlopoulos, leo:NicolasBaskiotis, leo:PatrickGallinari,
+        leo:ThierryArtieres, leo:AxelCyrilleNgongaNgomo, leo:NormanHeino, leo:EricGaussier,
+        leo:LilianaBarrioAlvers, leo:MichaelSchroeder, leo:IonAndroutsopoulos, leo:GeorgiosPaliouras ;
+    leo:publishedOn "2015-04"^^xsd:gYearMonth .
+
+leo:GeorgeTsatsaronis a foaf:Person ; foaf:name "George Tsatsaronis" .
+leo:GeorgiosBalikas a foaf:Person ; foaf:name "Georgios Balikas" .
+leo:ProdromosMalakasiotis a foaf:Person ; foaf:name "Prodromos Malakasiotis" .
+leo:IoannisPartalas a foaf:Person ; foaf:name "Ioannis Partalas" .
+leo:MatthiasZschunke a foaf:Person ; foaf:name "Matthias Zschunke" .
+leo:MichaelRAlvers a foaf:Person ; foaf:name "Michael R Alvers" .
+leo:DirkWeissenborn a foaf:Person ; foaf:name "Dirk Weissenborn" .
+leo:AnastasiaKrithara a foaf:Person ; foaf:name "Anastasia Krithara" .
+leo:SergiosPetridis a foaf:Person ; foaf:name "Sergios Petridis" .
+leo:DimitrisPolychronopoulos a foaf:Person ; foaf:name "Dimitris Polychronopoulos" .
+leo:YannisAlmirantis a foaf:Person ; foaf:name "Yannis Almirantis" .
+leo:JohnPavlopoulos a foaf:Person ; foaf:name "John Pavlopoulos" .
+leo:NicolasBaskiotis a foaf:Person ; foaf:name "Nicolas Baskiotis" .
+leo:PatrickGallinari a foaf:Person ; foaf:name "Patrick Gallinari" .
+leo:ThierryArtieres a foaf:Person ; foaf:name "Thierry Artiéres" .
+leo:AxelCyrilleNgongaNgomo a foaf:Person ; foaf:name "Axel-Cyrille Ngonga Ngomo" .
+leo:NormanHeino a foaf:Person ; foaf:name "Norman Heino" .
+leo:EricGaussier a foaf:Person ; foaf:name "Eric Gaussier" .
+leo:LilianaBarrioAlvers a foaf:Person ; foaf:name "Liliana Barrio-Alvers" .
+leo:MichaelSchroeder a foaf:Person ; foaf:name "Michael Schroeder" .
+leo:IonAndroutsopoulos a foaf:Person ; foaf:name "Ion Androutsopoulos" .
+leo:GeorgiosPaliouras a foaf:Person ; foaf:name "Georgios Paliouras" .
+
+# 3. Input Prerequisites
+leo:SaCCInput a leo:MetricInput ;
+    rdfs:label "SaCC inputs"@en ;
+    rdfs:comment "For each evaluated factoid question, compare the ranked candidate answer list with the gold entity name and any accepted synonyms."@en ;
+    leo:requiresInputText leo:SaCCCandidateAnswers, leo:SaCCGoldAnswer .
+
+leo:SaCCCandidateAnswers a leo:InputText ;
+    rdfs:label "Ranked candidate entity names"@en ;
+    rdfs:comment "The BioASQ study requested up to five candidate entity names, ranked by decreasing confidence; SaCC considers the first."@en .
+
+leo:SaCCGoldAnswer a leo:ReferenceText ;
+    rdfs:label "Gold entity name and accepted synonyms"@en ;
+    rdfs:comment "The BioASQ study uses gold entity names and possible synonyms supplied by biomedical experts; expert authorship is not asserted as a universal requirement."@en .
+
+# 4. Output Specification
+leo:SaCCFraction a leo:NumericOutput ;
+    rdfs:label "SaCC fraction"@en ;
+    rdfs:comment "For a nonempty set of factoid questions, SaCC is c1/n: c1 is the number for which the first returned candidate matches the gold entity name or an accepted synonym, and n is the total number of factoid questions."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SaCCFractionGuidance .
+
+leo:SaCCPercentage a leo:NumericOutput ;
+    rdfs:label "SaCC percentage"@en ;
+    rdfs:comment "The fractional strict accuracy multiplied by 100."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "100.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SaCCPercentageGuidance .
+
+# 5. Evaluation Scope
+leo:SaCCFactoidScope a leo:EvaluationScope ;
+    rdfs:label "Factoid question answering"@en ;
+    leo:hasTask leo:QuestionAnswering ;
+    leo:hasConcern leo:Correctness ;
+    leo:hasScopeGuidance leo:SaCCFactoidGuidance .
+
+leo:SaCCBioASQScope a leo:EvaluationScope ;
+    rdfs:label "BIOASQ 2013 factoid evaluation"@en ;
+    rdfs:comment "Study-specific biomedical English context, not a universal restriction."@en ;
+    rdfs:seeAlso <https://link.springer.com/article/10.1186/s12859-015-0564-6> ;
+    leo:hasTask leo:QuestionAnswering ;
+    leo:hasConcern leo:Correctness ;
+    leo:hasContext leo:SaCCBioASQContext ;
+    leo:hasScopeGuidance leo:SaCCBioASQGuidance .
+
+leo:SaCCBioASQContext a leo:Context ;
+    rdfs:label "BIOASQ Task 1b Phase B"@en ;
+    leo:hasDomain leo:BiomedicalDomain ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> .
+
+leo:QuestionAnswering a leo:Task ; rdfs:label "Question Answering"@en .
+leo:Correctness a leo:Concern ; rdfs:label "Correctness"@en .
+leo:BiomedicalDomain a leo:Domain ; rdfs:label "Biomedical"@en .
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+
+# 6. Interpretation Guidance
+leo:SaCCFractionGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting fractional SaCC"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that the gold answer or an accepted synonym is usually ranked first." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates that the gold answer or an accepted synonym is rarely ranked first." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> ;
+    rdfs:comment "Paper Appendix A, Task 1b Phase B, equation 15."@en .
+
+leo:SaCCPercentageGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting percentage SaCC"@en ;
+    leo:hasBestValueInterpretation "A score near 100% indicates that the gold answer or an accepted synonym is usually ranked first." ;
+    leo:hasWorstValueInterpretation "A score near 0% indicates that the gold answer or an accepted synonym is rarely ranked first." .
+
+leo:SaCCFactoidGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SaCC in factoid question answering"@en ;
+    leo:hasMetricScopeInterpretation "Strict accuracy counts a factoid question as correct when the top-ranked answer is the gold entity name or a supplied synonym." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> ;
+    rdfs:comment "Paper Appendix A, Task 1b Phase B."@en .
+
+leo:SaCCBioASQGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SaCC in BIOASQ Task 1b"@en ;
+    leo:hasMetricScopeInterpretation "The 2013 BIOASQ study measured strict accuracy for completeness on ranked lists of up to five entity names; its official factoid exact-answer measure was mean reciprocal rank." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> ;
+    rdfs:comment "Paper Appendix A, Task 1b Phase B."@en .
+
+leo:FactoidAnswerMatchingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Factoid answer matching rules"@en ;
+    leo:hasPitfallInterpretation "The BioASQ definition accepts the gold entity name or a supplied synonym; further string normalization and the treatment of unlisted alternative names are unspecified. Check the matching rules when comparing scores." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> .
+
+leo:FactoidAccuracyEmptyEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "No factoid questions"@en ;
+    leo:hasPitfallInterpretation "The accuracy formula divides by the number of factoid questions and is undefined when that number is zero; the paper does not specify a score convention for an empty evaluation set." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> .
+
+leo:FactoidAccuracyEmptyAnswerPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty factoid answer list"@en ;
+    leo:hasPitfallInterpretation "The paper does not explicitly specify how an empty returned answer list is scored; its convention is left unspecified." ;
+    leo:isSupportedBySource <https://link.springer.com/article/10.1186/s12859-015-0564-6> .
+
+leo:SaCCTopAnswerPitfall a leo:PitfallGuidance ;
+    rdfs:label "Only the first answer is counted"@en ;
+    leo:hasPitfallInterpretation "SaCC only considers the top-ranked answer, so it may not reflect overall retrieval quality when a correct answer appears lower in the list." .

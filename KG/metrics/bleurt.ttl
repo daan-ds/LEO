@@ -1,0 +1,160 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:BLEURT a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "BLEURT" ;
+    rdfs:label "BLEURT"@en ;
+    rdfs:comment "Bilingual Evaluation Understudy with Representations from Transformers is a learned, reference-based metric that predicts human quality ratings for generated text."@en ;
+    rdfs:comment "Configurations can use pretrained language models such as BERT or RoBERTa. The 2020 paper studies BERT-based BLEURT models; its RoBERTa-based results are for a BERTScore baseline, not BLEURT."@en ;
+    leo:hasUnderlyingTechnique leo:FineTunedQualityPrediction ;
+    leo:hasSource <https://aclanthology.org/2020.acl-main.704/> ;
+    leo:hasInput leo:BLEURTInput ;
+    leo:hasOutput leo:BLEURTOutput ;
+    leo:appliedWithinEvaluationScope leo:BLEURTTextGenerationScope,
+        leo:BLEURTTranslationScope, leo:BLEURTDataToTextScope,
+        leo:BLEURTWMTStudyScope ;
+    leo:hasMetricGuidance leo:BLEURTTextGenerationGuidance,
+        leo:BLEURTTranslationGuidance, leo:BLEURTDataToTextGuidance,
+        leo:BLEURTWMTStudyGuidance ;
+    leo:hasPitfallGuidance leo:BLEURTGeneralizationPitfall,
+        leo:BLEURTDriftPitfall, leo:BLEURTConfigurationPitfall,
+        leo:BLEURTScorePitfall .
+
+leo:FineTunedQualityPrediction a leo:UnderlyingTechnique ;
+    rdfs:label "Fine-tuned learned quality prediction"@en ;
+    rdfs:comment "A learned model fine-tuned to predict quality judgments."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2020.acl-main.704/> a leo:PublishedSource ;
+    rdfs:label "BLEURT: Learning Robust Metrics for Text Generation"@en ;
+    leo:hasAuthor leo:ThibaultSellam, leo:DipanjanDas, leo:AnkurPParikh ;
+    leo:publishedOn "2020-07"^^xsd:gYearMonth ;
+    rdfs:comment "Sellam, Das and Parikh, Proceedings of ACL 2020, pages 7881-7892."@en .
+
+leo:ThibaultSellam a foaf:Person ; foaf:name "Thibault Sellam" .
+leo:DipanjanDas a foaf:Person ; foaf:name "Dipanjan Das" .
+leo:AnkurPParikh a foaf:Person ; foaf:name "Ankur P. Parikh" .
+
+# 3. Input Prerequisites
+leo:BLEURTInput a leo:MetricInput ;
+    rdfs:label "BLEURT input requirements"@en ;
+    rdfs:comment "A candidate text and a reference text are scored by a trained BLEURT checkpoint. In the paper's WebNLG experiment, each available reference is scored separately and the highest score is reported."@en ;
+    leo:requiresInputText leo:BLEURTCandidate, leo:BLEURTReference .
+
+leo:BLEURTCandidate a leo:InputText ;
+    rdfs:label "Candidate generated text"@en .
+
+leo:BLEURTReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en .
+
+# 4. Output Specification
+leo:BLEURTOutput a leo:NumericOutput ;
+    rdfs:label "BLEURT predicted quality score"@en ;
+    rdfs:comment "The 2020 model predicts a real-valued rating for a reference-candidate sentence pair using a linear layer on the BERT classification-token representation. Models are fine-tuned on human ratings; most paper experiments also use synthetic-data pretraining."@en ;
+    rdfs:comment "BLEURT has no fixed mathematically bounded score range. For the BLEURT-20 checkpoint, scores are roughly between 0 and 1 but can be negative or greater than 1; these values are not bounds or universal thresholds."@en ;
+    rdfs:comment "The 2020 experiments use uncased BERT-Large and BERT-Base models with different pretraining and fine-tuning configurations. Scoring and comparisons depend on the checkpoint, training ratings, and reference handling."@en ;
+    leo:hasOutputGuidance leo:BLEURTOutputGuidance .
+
+# 5. Evaluation Scope
+leo:BLEURTTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasScopeGuidance leo:BLEURTTextGenerationGuidance .
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+
+leo:BLEURTTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:BLEURTTranslationGuidance .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:TranslationQuality a leo:Concern ;
+    rdfs:label "Translation quality"@en .
+
+leo:BLEURTDataToTextScope a leo:EvaluationScope ;
+    rdfs:label "Data-to-text generation evaluation"@en ;
+    rdfs:comment "The paper evaluates separately trained models for semantic quality, grammar and fluency on WebNLG; these are not claimed to be simultaneous outputs of one checkpoint."@en ;
+    leo:hasTask leo:DataToTextGeneration ;
+    leo:hasScopeGuidance leo:BLEURTDataToTextGuidance .
+
+leo:DataToTextGeneration a leo:Task ;
+    rdfs:label "Data-to-text generation"@en .
+
+leo:BLEURTWMTStudyScope a leo:EvaluationScope ;
+    rdfs:label "BLEURT 2020 WMT to-English news evaluation"@en ;
+    rdfs:comment "A study-specific scope, not a universal language or domain restriction."@en ;
+    rdfs:seeAlso <https://aclanthology.org/2020.acl-main.704/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:BLEURTWMTStudyContext ;
+    leo:hasScopeGuidance leo:BLEURTWMTStudyGuidance .
+
+leo:BLEURTWMTStudyContext a leo:Context ;
+    rdfs:label "WMT 2017-2019 to-English news context"@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> ;
+    leo:hasDomain leo:NewsDomain .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ;
+    rdfs:label "English"@en .
+
+leo:NewsDomain a leo:Domain ;
+    rdfs:label "News"@en .
+
+# 6. Interpretation Guidance
+leo:BLEURTOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting BLEURT scores"@en ;
+    leo:hasBestValueInterpretation "Higher scores predict better quality relative to the reference under the checkpoint's learned rating scale. For BLEURT-20, scores near or above 1 generally indicate high predicted quality, not guaranteed correctness." ;
+    leo:hasWorstValueInterpretation "Lower scores predict poorer quality relative to the reference under the checkpoint's learned rating scale. For BLEURT-20, scores near or below 0 can reflect semantic mismatch, missing or incorrect content, poor fluency, or unfaithful phrasing; a score alone does not identify which error occurred." .
+
+leo:BLEURTTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "BLEURT in text generation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "BLEURT predicts a human quality rating from a generated sentence and reference sentence. The 2020 method adds synthetic pretraining to BERT before fine-tuning on human ratings." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.704/> ;
+    rdfs:comment "Paper sections 2-4."@en .
+
+leo:BLEURTTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "BLEURT in machine translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "The paper evaluates agreement between BLEURT and human translation ratings on WMT 2017-2019 to-English test sets. The reported results depend on the model, training data and evaluation setting." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.704/> ;
+    rdfs:comment "Paper section 5.1."@en .
+
+leo:BLEURTDataToTextGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "BLEURT in data-to-text evaluation"@en ;
+    leo:hasMetricScopeInterpretation "In the WebNLG 2017 experiments, BLEURT is evaluated against human assessments of semantics, grammar and fluency as separate modeling tasks. When multiple references are available, that experiment reports the highest reference-candidate score." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.704/> ;
+    rdfs:comment "Paper section 5.3."@en .
+
+leo:BLEURTWMTStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "BLEURT performance in the WMT study"@en ;
+    leo:hasMetricScopeInterpretation "In the paper's WMT 2017-2019 to-English experiments, synthetic pretraining improved the tested BLEURT models' agreement with human ratings. Performance varied across language pairs and evaluation years; these results do not guarantee the same agreement elsewhere." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.704/> ;
+    rdfs:comment "Paper section 5.1 and tables 2-4."@en .
+
+leo:BLEURTGeneralizationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Learned representation and training-data limitations"@en ;
+    leo:hasPitfallInterpretation "Dependence on pretrained language-model representations and synthetic training data can limit generalization to settings that differ from those represented in training." .
+
+leo:BLEURTDriftPitfall a leo:PitfallGuidance ;
+    rdfs:label "Quality drift and generalization"@en ;
+    leo:hasPitfallInterpretation "Synthetic pretraining improved robustness in the paper's quality-drift experiments, but agreement still decreased as the test ratings became more skewed, and the pretrained model fell below the tested baselines under the most extreme training skew." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.704/> ;
+    rdfs:comment "Paper section 5.2."@en .
+
+leo:BLEURTConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "BLEURT configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Check the checkpoint, pretraining, human-rating fine-tuning data and task, and reference selection before comparing BLEURT scores. The paper experiments with different model sizes and training configurations, and selects the best reference score in its WebNLG experiment." ;
+    leo:isSupportedBySource <https://aclanthology.org/2020.acl-main.704/> ;
+    rdfs:comment "Paper sections 5, 5.1 and 5.3."@en .
+
+leo:BLEURTScorePitfall a leo:PitfallGuidance ;
+    rdfs:label "BLEURT score scale"@en ;
+    leo:hasPitfallInterpretation "Do not treat 0 and 1 as fixed worst and best scores or as universal decision thresholds. BLEURT-20 scores are often around that interval but can fall outside it, and interpretation depends on the checkpoint and its training ratings." .

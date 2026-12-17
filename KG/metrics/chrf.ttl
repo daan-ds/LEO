@@ -1,0 +1,140 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:chrF a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "chrF" ;
+    rdfs:label "chrF"@en ;
+    rdfs:comment "Character n-gram F-score compares generated text with reference text using character n-gram precision and recall."@en ;
+    leo:hasUnderlyingTechnique leo:CharacterNGramPrecisionRecall ;
+    leo:hasSource <https://aclanthology.org/W15-3049/> ;
+    leo:hasInput leo:chrFInput ;
+    leo:hasOutput leo:chrFOutput ;
+    leo:appliedWithinEvaluationScope leo:chrFTranslationScope, leo:chrFWMTStudyScope ;
+    leo:hasMetricGuidance leo:chrFTranslationGuidance, leo:chrFWMTStudyGuidance ;
+    leo:hasPitfallGuidance leo:SemanticPitfall, leo:chrFWordingPitfall,
+        leo:chrFConfigurationPitfall, leo:chrFZeroDenominatorPitfall .
+
+leo:CharacterNGramPrecisionRecall a leo:UnderlyingTechnique ;
+    rdfs:label "Character n-gram precision and recall"@en ;
+    rdfs:comment "Measures precision and recall of character n-gram matches between candidate and reference text."@en .
+
+# 2. Provenance
+<https://aclanthology.org/W15-3049/> a leo:PublishedSource ;
+    rdfs:label "chrF: character n-gram F-score for automatic MT evaluation"@en ;
+    leo:hasAuthor leo:MajaPopovic ;
+    leo:publishedOn "2015-09"^^xsd:gYearMonth ;
+    rdfs:comment "Popović, Proceedings of the Tenth Workshop on Statistical Machine Translation, pages 392-395."@en .
+
+leo:MajaPopovic a foaf:Person ; foaf:name "Maja Popović" .
+
+# 3. Input Prerequisites
+leo:chrFInput a leo:MetricInput ;
+    rdfs:label "chrF input requirements"@en ;
+    rdfs:comment "A candidate translation and a reference translation are compared as character sequences."@en ;
+    leo:requiresInputText leo:chrFCandidate, leo:chrFReference .
+
+leo:chrFCandidate a leo:InputText ;
+    rdfs:label "Candidate generated translation"@en .
+
+leo:chrFReference a leo:ReferenceText ;
+    rdfs:label "Reference translation"@en .
+
+# 4. Output Specification
+leo:chrFOutput a leo:NumericOutput ;
+    rdfs:label "chrF score"@en ;
+    rdfs:comment "The score combines character n-gram precision and recall using an F-score; the paper arithmetically averages precision and recall across n-gram orders before combining them."@en ;
+    rdfs:comment "The 2015 experiments selected character 6-gram scoring and excluded spaces after comparing settings. They report beta=1, which weights precision and recall equally, and, for WMT14, beta=3, which favors recall. These are study configurations, not universal defaults."@en ;
+    rdfs:comment "The paper reports segment- and system-level correlations but does not specify how system-level scores are aggregated. It does not specify a zero-denominator convention for precision, recall or the F-score."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:chrFOutputGuidance, leo:chrFExampleGuidance .
+
+# 5. Evaluation Scope
+leo:chrFTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:chrFTranslationGuidance .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:TranslationQuality a leo:Concern ;
+    rdfs:label "Translation quality"@en .
+
+leo:chrFWMTStudyScope a leo:EvaluationScope ;
+    rdfs:label "chrF 2015 WMT study"@en ;
+    rdfs:comment "This scope describes the paper's experiments, not restrictions on chrF in general."@en ;
+    rdfs:seeAlso <https://aclanthology.org/W15-3049/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:chrFWMTStudyContext ;
+    leo:hasScopeGuidance leo:chrFWMTStudyGuidance .
+
+leo:chrFWMTStudyContext a leo:Context ;
+    rdfs:label "WMT 2012-2014 translation study"@en ;
+    rdfs:comment "The tested target languages were English, Spanish, French, German, Czech, Russian and Hindi."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en>,
+        <http://id.loc.gov/vocabulary/iso639-1/es>,
+        <http://id.loc.gov/vocabulary/iso639-1/fr>,
+        <http://id.loc.gov/vocabulary/iso639-1/de>,
+        <http://id.loc.gov/vocabulary/iso639-1/cs>,
+        <http://id.loc.gov/vocabulary/iso639-1/ru>,
+        <http://id.loc.gov/vocabulary/iso639-1/hi> .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+<http://id.loc.gov/vocabulary/iso639-1/es> a dcterms:LinguisticSystem ; rdfs:label "Spanish"@en .
+<http://id.loc.gov/vocabulary/iso639-1/fr> a dcterms:LinguisticSystem ; rdfs:label "French"@en .
+<http://id.loc.gov/vocabulary/iso639-1/de> a dcterms:LinguisticSystem ; rdfs:label "German"@en .
+<http://id.loc.gov/vocabulary/iso639-1/cs> a dcterms:LinguisticSystem ; rdfs:label "Czech"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ru> a dcterms:LinguisticSystem ; rdfs:label "Russian"@en .
+<http://id.loc.gov/vocabulary/iso639-1/hi> a dcterms:LinguisticSystem ; rdfs:label "Hindi"@en .
+
+# 6. Interpretation Guidance
+leo:chrFOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting chrF scores"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates strong character n-gram precision and recall relative to the reference, under the selected scoring configuration." ;
+    leo:hasWorstValueInterpretation "A defined score near 0 indicates little character n-gram overlap relative to the candidate or reference under the selected configuration." ;
+    leo:isSupportedBySource <https://aclanthology.org/W15-3049/> ;
+    rdfs:comment "Paper section 2."@en .
+
+leo:chrFExampleGuidance a leo:OutputGuidance ;
+    rdfs:label "Examples for interpreting chrF"@en ;
+    leo:hasBestValueInterpretation "A high score can reflect similar word forms, spellings, prefixes and suffixes, but does not by itself establish that the translation is correct." ;
+    leo:hasWorstValueInterpretation "A low score may reflect different vocabulary, hallucinated content, or use of a different target language, but it does not by itself establish which of these occurred." .
+
+leo:chrFTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "chrF in machine translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "chrF evaluates a candidate translation against a reference through character n-gram matches. The paper describes it as language- and tokenization-independent and notes its potential to capture some morphosyntactic phenomena." ;
+    leo:isSupportedBySource <https://aclanthology.org/W15-3049/> ;
+    rdfs:comment "Paper sections 1 and 2."@en .
+
+leo:chrFWMTStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "chrF correlations in the 2015 WMT study"@en ;
+    leo:hasMetricScopeInterpretation "The paper reports system-level correlations with human rankings on WMT 2012-2014 and segment-level correlations on WMT 2014. In that study, the beta=3 configuration showed particularly promising results, but the findings are specific to the tested settings and languages." ;
+    leo:isSupportedBySource <https://aclanthology.org/W15-3049/> ;
+    rdfs:comment "Paper sections 3.1-3.2 and 4."@en .
+
+leo:SemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Surface overlap and semantic equivalence"@en ;
+    leo:hasPitfallInterpretation "This metric measures surface-level similarity to reference translations; a high score alone does not establish semantic equivalence or overall translation quality." .
+
+leo:chrFWordingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Alternative wording and sentence structure"@en ;
+    leo:hasPitfallInterpretation "Translations that preserve meaning but use different wording or sentence structures can have less character n-gram overlap and receive lower scores." .
+
+leo:chrFConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "chrF configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Compare chrF scores only with attention to the n-gram settings, recall weighting, space handling and evaluation level. The 2015 experiments compared several settings, and their system-level aggregation is not specified in the paper." ;
+    leo:isSupportedBySource <https://aclanthology.org/W15-3049/> ;
+    rdfs:comment "Paper sections 2 and 3.1-3.2."@en .
+
+leo:chrFZeroDenominatorPitfall a leo:PitfallGuidance ;
+    rdfs:label "Undefined chrF formula cases"@en ;
+    leo:hasPitfallInterpretation "The paper does not state how to handle zero denominators in character n-gram precision, recall or the F-score. Do not assume that the printed formula assigns a zero score when it is undefined; implementations may use different conventions." ;
+    leo:isSupportedBySource <https://aclanthology.org/W15-3049/> ;
+    rdfs:comment "Paper section 2."@en .

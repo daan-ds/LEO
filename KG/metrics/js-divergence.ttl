@@ -1,0 +1,91 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:JSDivergence a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "JS-divergence" ;
+    rdfs:label "Jensen-Shannon divergence"@en ;
+    rdfs:comment "An information-theoretic measure of the difference between probability distributions. In text generation evaluation, it can compare distributions representing generated and human-written text."@en ;
+    leo:hasUnderlyingTechnique leo:ShannonEntropyDivergence ;
+    leo:hasSource <https://ieeexplore.ieee.org/document/61115> ;
+    leo:hasInput leo:JSDivergenceInput ;
+    leo:hasOutput leo:JSDivergenceBinaryBase2Output ;
+    leo:appliedWithinEvaluationScope leo:JSDivergenceTextGenerationScope ;
+    leo:hasMetricGuidance leo:JSDivergenceTextGenerationGuidance ;
+    leo:hasPitfallGuidance leo:JSDivergenceRepresentationPitfall,
+        leo:JSDivergenceConfigurationPitfall .
+
+leo:ShannonEntropyDivergence a leo:UnderlyingTechnique ;
+    rdfs:label "Shannon entropy-based divergence"@en ;
+    rdfs:comment "Compares probability distributions using an information-theoretic divergence based on Shannon entropy."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://ieeexplore.ieee.org/document/61115> a leo:PublishedSource ;
+    rdfs:label "Divergence Measures Based on the Shannon Entropy"@en ;
+    leo:hasAuthor leo:JianhuaLin ;
+    leo:publishedOn "1991-01"^^xsd:gYearMonth ;
+    rdfs:comment "Jianhua Lin, IEEE Transactions on Information Theory, volume 37, number 1, pages 145-151."@en .
+
+leo:JianhuaLin a foaf:Person ; foaf:name "Jianhua Lin" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:JSDivergenceInput a leo:MetricInput ;
+    rdfs:label "Jensen-Shannon divergence inputs"@en ;
+    rdfs:comment "Two probability distributions over the same outcomes. For text generation evaluation these can represent generated text and human-written reference text under a selected representation; the distribution construction and features must be specified for a particular use."@en ;
+    rdfs:comment "The comparison operates on distributions; supplying raw text or paired reference sentences is not a general requirement of the mathematical measure."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:JSDivergenceBinaryBase2Output a leo:NumericOutput ;
+    rdfs:label "Equal-weight base-2 Jensen-Shannon divergence"@en ;
+    rdfs:comment "For two equally weighted distributions, the symmetric divergence compares each distribution with their mixture. It can be expressed using Shannon entropy or as a symmetric mixture-based KL-divergence comparison."@en ;
+    rdfs:comment "The stated 0-1 bounds apply to this two-distribution, base-2 configuration. Lin also defines weighted and multi-distribution forms; other logarithm bases or weights require their own scale and interpretation."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:JSDivergenceOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:JSDivergenceTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Generated versus human text distributions"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:DistributionalSimilarity ;
+    leo:hasScopeGuidance leo:JSDivergenceTextGenerationGuidance .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:DistributionalSimilarity a leo:Concern ; rdfs:label "Distributional similarity"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:JSDivergenceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting Jensen-Shannon divergence"@en ;
+    leo:hasBestValueInterpretation "Zero indicates identical compared probability distributions; a score near zero indicates a small difference under the selected representation." ;
+    leo:hasWorstValueInterpretation "A score near 1 in the equal-weight base-2 configuration indicates a large difference between the compared distributions; the score alone does not identify which features caused the difference." ;
+    leo:isSupportedBySource <https://ieeexplore.ieee.org/document/61115> ;
+    rdfs:comment "Paper sections IV-V; the paper uses base-2 logarithms unless otherwise stated."@en .
+
+leo:JSDivergenceTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Distributional comparison for generated text"@en ;
+    leo:hasMetricScopeInterpretation "A low divergence indicates that generated and human-written text distributions are similar according to the chosen features. A high divergence indicates a larger difference, which may reflect differences such as style, topic, diversity or repetition; it does not identify a cause by itself." .
+
+leo:JSDivergenceRepresentationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Representation sensitivity"@en ;
+    leo:hasPitfallInterpretation "The result depends on the selected text representation and may not capture semantic similarity beyond its features. A low score does not by itself establish semantic equivalence or overall text quality." .
+
+leo:JSDivergenceConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Divergence configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Specify the logarithm base, the number of distributions and their weights when reporting or comparing scores. Lin's weighted and multi-distribution formulations are broader than the equal-weight two-distribution comparison." ;
+    leo:isSupportedBySource <https://ieeexplore.ieee.org/document/61115> ;
+    rdfs:comment "Paper sections II, IV and V."@en .

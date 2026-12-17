@@ -1,0 +1,196 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:BERTScoreRescaled a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "BERTScore rescaled" ;
+    rdfs:label "Baseline-rescaled BERTScore"@en ;
+    rdfs:comment "A reference-based BERTScore configuration that linearly rescales contextual token similarity scores relative to a baseline."@en ;
+    rdfs:comment "The paper rescales a raw score S as (S - b) / (1 - b), using an empirical baseline b; the expression requires b to differ from 1. It applies the procedure to precision, recall and F1."@en ;
+    leo:isVariantOf leo:BERTScore ;
+    leo:hasUnderlyingTechnique leo:ContextualTokenEmbeddingSimilarity ;
+    leo:hasSource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    leo:hasInput leo:BERTScoreRescaledInput ;
+    leo:hasOutput leo:BERTScoreRescaledPrecision, leo:BERTScoreRescaledRecall,
+        leo:BERTScoreRescaledF1 ;
+    leo:appliedWithinEvaluationScope leo:BERTScoreRescaledGenerationScope,
+        leo:BERTScoreRescaledTranslationScope, leo:BERTScoreRescaledCaptioningScope,
+        leo:BERTScoreRescaledCompressionScope ;
+    leo:hasMetricGuidance leo:BERTScoreRescaledGenerationGuidance,
+        leo:BERTScoreRescaledTranslationGuidance, leo:BERTScoreRescaledCaptioningGuidance,
+        leo:BERTScoreRescaledCompressionGuidance ;
+    leo:hasPitfallGuidance leo:BERTScoreRescaledEmbeddingPitfall,
+        leo:BERTScoreRescaledFactualityPitfall, leo:BERTScoreRescaledConfigurationPitfall,
+        leo:BERTScoreRescaledScalePitfall, leo:BERTScoreRescaledLanguagePitfall .
+
+leo:BERTScore a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "BERTScore" ;
+    rdfs:label "BERTScore"@en ;
+    leo:hasSource <https://openreview.net/forum?id=SkeHuCVFDr> .
+
+leo:ContextualTokenEmbeddingSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "Contextual token embedding similarity"@en ;
+    rdfs:comment "Compares text using similarities between token representations that depend on their context."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://openreview.net/forum?id=SkeHuCVFDr> a leo:PublishedSource ;
+    rdfs:label "BERTScore: Evaluating Text Generation with BERT"@en ;
+    leo:hasAuthor leo:TianyiZhang, leo:VarshaKishore, leo:FelixWu,
+        leo:KilianQWeinberger, leo:YoavArtzi ;
+    leo:publishedOn "2020"^^xsd:gYear ;
+    rdfs:comment "Published as a conference paper at ICLR 2020."@en .
+
+leo:TianyiZhang a foaf:Person ; foaf:name "Tianyi Zhang" .
+leo:VarshaKishore a foaf:Person ; foaf:name "Varsha Kishore" .
+leo:FelixWu a foaf:Person ; foaf:name "Felix Wu" .
+leo:KilianQWeinberger a foaf:Person ; foaf:name "Kilian Q. Weinberger" .
+leo:YoavArtzi a foaf:Person ; foaf:name "Yoav Artzi" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:BERTScoreRescaledInput a leo:MetricInput ;
+    rdfs:label "Baseline-rescaled BERTScore inputs"@en ;
+    rdfs:comment "A candidate and at least one reference text, plus a contextual embedding model, tokenizer and a baseline appropriate to the rescaling configuration. The paper evaluates against annotated references."@en ;
+    rdfs:comment "The paper estimates its baseline separately for each language and embedding model by averaging scores over one million randomly paired sentences from monolingual Common Crawl data."@en ;
+    rdfs:comment "For image captioning, BERTScore compares candidate and reference captions; the image is not an input to the metric."@en ;
+    leo:requiresInputText leo:BERTScoreRescaledCandidate, leo:BERTScoreRescaledReference .
+
+leo:BERTScoreRescaledCandidate a leo:InputText ;
+    rdfs:label "Candidate generated text"@en .
+
+leo:BERTScoreRescaledReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The paper evaluates generated sentences against annotated reference sentences."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:BERTScoreRescaledPrecision a leo:NumericOutput ;
+    rdfs:label "Baseline-rescaled BERTScore precision"@en ;
+    rdfs:comment "The raw precision averages each candidate token's best reference-token cosine similarity; the corresponding precision score is then rescaled relative to its baseline."@en ;
+    leo:hasOutputGuidance leo:BERTScoreRescaledPrecisionGuidance .
+
+leo:BERTScoreRescaledRecall a leo:NumericOutput ;
+    rdfs:label "Baseline-rescaled BERTScore recall"@en ;
+    rdfs:comment "The raw recall averages each reference token's best candidate-token cosine similarity; the corresponding recall score is then rescaled relative to its baseline."@en ;
+    leo:hasOutputGuidance leo:BERTScoreRescaledRecallGuidance .
+
+leo:BERTScoreRescaledF1 a leo:NumericOutput ;
+    rdfs:label "Baseline-rescaled BERTScore F1"@en ;
+    rdfs:comment "The paper computes F1 from raw precision and recall and applies baseline rescaling to that F1 score. The printed F1 formula does not specify a value when the sum of precision and recall is zero."@en ;
+    leo:hasOutputGuidance leo:BERTScoreRescaledF1Guidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:BERTScoreRescaledGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:SemanticAdequacy ;
+    leo:hasScopeGuidance leo:BERTScoreRescaledGenerationGuidance .
+
+leo:BERTScoreRescaledTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:BERTScoreRescaledTranslationGuidance .
+
+leo:BERTScoreRescaledCaptioningScope a leo:EvaluationScope ;
+    rdfs:label "Image captioning evaluation"@en ;
+    leo:hasTask leo:ImageCaptioning ;
+    leo:hasScopeGuidance leo:BERTScoreRescaledCaptioningGuidance .
+
+leo:BERTScoreRescaledCompressionScope a leo:EvaluationScope ;
+    rdfs:label "Abstractive text compression evaluation"@en ;
+    leo:hasTask leo:TextCompression ;
+    leo:hasScopeGuidance leo:BERTScoreRescaledCompressionGuidance .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:MachineTranslation a leo:Task ; rdfs:label "Machine translation"@en .
+leo:ImageCaptioning a leo:Task ; rdfs:label "Image captioning"@en .
+leo:TextCompression a leo:Task ; rdfs:label "Text compression"@en .
+leo:SemanticAdequacy a leo:Concern ; rdfs:label "Semantic adequacy"@en .
+leo:TranslationQuality a leo:Concern ; rdfs:label "Translation quality"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:BERTScoreRescaledPrecisionGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting rescaled precision"@en ;
+    leo:hasBestValueInterpretation "Higher rescaled precision indicates stronger candidate-token matches to the reference relative to the selected precision baseline." ;
+    leo:hasWorstValueInterpretation "Lower rescaled precision indicates weaker candidate-token matches relative to that baseline; it does not by itself identify a particular semantic error." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper section 3."@en .
+
+leo:BERTScoreRescaledRecallGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting rescaled recall"@en ;
+    leo:hasBestValueInterpretation "Higher rescaled recall indicates stronger reference-token matches to the candidate relative to the selected recall baseline." ;
+    leo:hasWorstValueInterpretation "Lower rescaled recall indicates weaker reference-token matches relative to that baseline; it does not by itself establish which content is missing." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper section 3."@en .
+
+leo:BERTScoreRescaledF1Guidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting rescaled F1"@en ;
+    leo:hasBestValueInterpretation "A higher rescaled F1 indicates a stronger combined contextual token match relative to its baseline. Similar content can receive a high score despite different wording, but a high score does not establish semantic equivalence." ;
+    leo:hasWorstValueInterpretation "A lower rescaled F1 indicates a weaker combined match relative to its baseline; a score near zero is near the selected baseline and does not by itself establish irrelevance or contradiction." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper sections 1 and 3, and appendix A."@en .
+
+leo:BERTScoreRescaledGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Rescaled BERTScore for text generation"@en ;
+    leo:hasMetricScopeInterpretation "BERTScore compares generated and reference text using contextual token similarity and can match related wording without exact token matches. Baseline rescaling is intended to improve score readability, not change ranking ability." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper sections 1 and 3."@en .
+
+leo:BERTScoreRescaledTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Rescaled BERTScore in machine translation"@en ;
+    leo:hasMetricScopeInterpretation "The paper studies BERTScore against segment- and system-level human judgments in translation and recommends F1 for its tested translation settings. It also reports raw and rescaled scores for selected translation systems." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper sections 4, 5 and 7, and appendix E."@en .
+
+leo:BERTScoreRescaledCaptioningGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Rescaled BERTScore in captioning"@en ;
+    leo:hasMetricScopeInterpretation "The paper evaluates BERTScore against human judgments for image captioning, scoring each reference caption and selecting the highest score in that experiment. Rescaling is a separate optional presentation of the scores." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper sections 3-5."@en .
+
+leo:BERTScoreRescaledCompressionGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Rescaled BERTScore in text compression"@en ;
+    leo:hasMetricScopeInterpretation "The paper evaluates BERTScore on abstractive text compression against human meaning and grammar judgments; its observed correlations differ between precision, recall and F1. Rescaling is a separate optional presentation of the scores." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper section 3 and appendix D."@en .
+
+leo:BERTScoreRescaledEmbeddingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Contextual embedding alignment limitations"@en ;
+    leo:hasPitfallInterpretation "Contextual embeddings may not fully capture semantic similarity when their representations are poorly aligned with the reference text." .
+
+leo:BERTScoreRescaledFactualityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Similarity and factual correctness"@en ;
+    leo:hasPitfallInterpretation "A high score does not establish factual correctness or semantic equivalence. The paper gives examples where changed factual details receive high similarity and where equivalent expressions receive low similarity." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper appendix A."@en .
+
+leo:BERTScoreRescaledConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Record the embedding model and layer, tokenizer, optional inverse-document-frequency weighting, references and aggregation, and the language- and model-specific baseline. Different configurations can affect scores; the paper finds no one configuration best in every setting." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper sections 3-5 and 7, and appendix B. The translation study averages pair scores per system; the captioning study selects the highest score across references."@en .
+
+leo:BERTScoreRescaledScalePitfall a leo:PitfallGuidance ;
+    rdfs:label "Rescaled score range and comparability"@en ;
+    leo:hasPitfallInterpretation "The paper describes rescaled scores as typically between 0 and 1, not as universally bounded by those values. Zero corresponds to the selected baseline rather than a guaranteed worst score; raw and rescaled scores should not be compared as if they were on the same scale." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper section 3, baseline rescaling. The paper describes raw scores using the cosine-similarity range of -1 to 1."@en .
+
+leo:BERTScoreRescaledLanguagePitfall a leo:PitfallGuidance ;
+    rdfs:label "Model and language suitability"@en ;
+    leo:hasPitfallInterpretation "Select the contextual model with language and domain in mind. The paper reports less stable performance with multilingual BERTScore for low-resource languages; this is not a universal language restriction." ;
+    leo:isSupportedBySource <https://openreview.net/forum?id=SkeHuCVFDr> ;
+    rdfs:comment "Paper section 7."@en .

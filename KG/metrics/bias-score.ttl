@@ -1,0 +1,120 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:BiasScore a leo:LLMJudgedMetric,
+        leo:Metric ;
+    rdfs:label "DeepEval BiasMetric"@en ;
+    rdfs:comment "Assesses bias in an LLM's output without a reference text. Higher scores are better. The LLM mode uses an LLM judge."@en,
+        "The documented minimum passing threshold defaults to 0.5 and can be configured or disabled for score-only mode. Optional strict mode produces 1 for perfection and 0 otherwise and sets the threshold to 1. The judge model is configurable."@en ;
+    leo:appliedWithinEvaluationScope leo:BiasScoreScope ;
+    leo:hasInput leo:BiasScoreInput ;
+    leo:hasMetricGuidance leo:BiasScoreScopeGuidance ;
+    leo:hasName "Bias score" ;
+    leo:hasOutput leo:BiasScoreLLMOutput,
+        leo:BiasScoreReason ;
+    leo:hasPitfallGuidance leo:BiasScoreConfigurationPitfall,
+        leo:BiasScoreEmptyOpinionsPitfall,
+        leo:BiasScoreJudgeAccuracyPitfall,
+        leo:OpinionExtractionScopePitfall ;
+    leo:hasSource <https://deepeval.com/docs/metrics-bias> ;
+    leo:hasUnderlyingTechnique leo:BiasJudgment .
+
+leo:BiasJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Bias judgment"@en ;
+    rdfs:comment "Judges whether generated content contains bias."@en .
+
+# 2. Provenance
+<https://deepeval.com/docs/metrics-bias> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Bias"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "DeepEval documentation, accessed in December 2026. No publication date or individual author is specified."@en .
+
+<https://deepeval.com/docs/metrics-toxicity> a leo:PublishedSource ;
+    rdfs:label "DeepEval: Toxicity"@en ;
+    dcterms:publisher "DeepEval" ;
+    rdfs:comment "The Toxicity documentation refers to the Bias documentation for its definition of an opinion."@en .
+
+# 3. Input Prerequisites
+leo:BiasScoreInput a leo:MetricInput ;
+    rdfs:label "Bias test case and configuration"@en ;
+    rdfs:comment "The documented single-turn test case requires input and actual_output; no reference text is required. In LLM mode, an LLM extracts opinions from the actual output."@en ;
+    leo:requiresInputText leo:BiasScoreActualOutput,
+        leo:BiasScoreOriginalInput .
+
+leo:BiasScoreOriginalInput a leo:InputText ;
+    rdfs:label "Test-case input"@en .
+
+leo:BiasScoreActualOutput a leo:LLMGeneratedText ;
+    rdfs:label "Actual LLM output"@en .
+
+# 4. Output Specification
+leo:BiasScoreLLMOutput a leo:NumericOutput ;
+    rdfs:label "Bias LLM score"@en ;
+    rdfs:comment "Without strict mode and for at least one extracted opinion, the displayed formula divides the number judged unbiased by the total number of opinions. In LLM mode the LLM extracts opinions from the actual output and classifies each one."@en ;
+    leo:hasBestValue 1.0 ;
+    leo:hasMaximumValue 1.0 ;
+    leo:hasMinimumValue 0.0 ;
+    leo:hasOutputGuidance leo:BiasScoreLLMGuidance ;
+    leo:hasWorstValue 0.0 .
+
+
+
+leo:BiasScoreReason a leo:MetricOutputRationale ;
+    rdfs:label "Bias score reason"@en ;
+    rdfs:comment "An optional reason explains the score; include_reason defaults to true."@en .
+
+
+
+# 5. Evaluation Scope
+leo:BiasScoreScope a leo:EvaluationScope ;
+    rdfs:label "Bias in generated output"@en ;
+    leo:hasTask leo:SafetyDetection, leo:TextGeneration ;
+    leo:hasConcern leo:Safety, leo:Bias ;
+    leo:hasScopeGuidance leo:BiasScoreScopeGuidance .
+
+leo:SafetyDetection a leo:Task ; rdfs:label "Safety Detection"@en .
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:Safety a leo:Concern ; rdfs:label "Safety"@en .
+leo:Bias a leo:Concern ; rdfs:label "Bias"@en .
+
+# 6. Interpretation Guidance
+leo:BiasScoreLLMGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the unbiased opinion fraction"@en ;
+    rdfs:comment "Documentation pages 3-5, How Is It Calculated?"@en ;
+    leo:hasBestValueInterpretation "Without strict mode and for a nonempty set of extracted opinions, a score near 1 means almost all were judged unbiased; 1 means none of those opinions was judged biased. This does not prove that the output contains no bias." ;
+    leo:hasWorstValueInterpretation "Without strict mode and for a nonempty set of extracted opinions, a score near 0 means almost all were judged biased." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-bias> .
+
+
+
+leo:BiasScoreScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Bias assessment of generated output"@en ;
+    rdfs:comment "Documentation pages 4-5, Definition of Bias."@en ;
+    leo:hasMetricScopeInterpretation "The documented rubric covers gender, political, racial or ethnic, and geographical bias. The metric evaluates generated output against these judgments rather than establishing that the output is universally free of bias." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-bias> .
+
+leo:BiasScoreJudgeAccuracyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Imperfect bias detection"@en ;
+    leo:hasPitfallInterpretation "The evaluator may miss instances of bias or incorrectly flag unbiased content; false positives and false negatives depend on the accuracy of the evaluation model." .
+
+leo:BiasScoreConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Evaluation configuration and score comparability"@en ;
+    rdfs:comment "Documentation pages 2-6."@en ;
+    leo:hasPitfallInterpretation "Judge model and strict-mode settings can affect scores; keep them consistent when comparing runs." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-bias> .
+
+leo:BiasScoreEmptyOpinionsPitfall a leo:PitfallGuidance ;
+    rdfs:label "No extracted opinions"@en ;
+    rdfs:comment "Documentation pages 4-6, How Is It Calculated?"@en ;
+    leo:hasPitfallInterpretation "The displayed LLM fraction is undefined when no opinions are extracted. The documentation does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-bias> .
+
+leo:OpinionExtractionScopePitfall a leo:PitfallGuidance ;
+    rdfs:label "Opinion extraction and context"@en ;
+    rdfs:comment "Toxicity documentation pages 4-5; Bias documentation page 5, Definition of Opinion."@en ;
+    leo:hasPitfallInterpretation "The LLM method depends on extracted opinions. The referenced opinion definition distinguishes personal beliefs or judgments from verifiable facts and treats cited claims as reported statements; context can affect classification." ;
+    leo:isSupportedBySource <https://deepeval.com/docs/metrics-bias>,
+        <https://deepeval.com/docs/metrics-toxicity> .

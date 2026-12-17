@@ -1,0 +1,124 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:ContextRelevance a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "Context relevance" ;
+    rdfs:label "Context relevance"@en ;
+    rdfs:comment "RAGAS estimates how focused retrieved context is on information needed to answer a question, using an LLM to select relevant sentences."@en ;
+    leo:hasUnderlyingTechnique leo:LLMRelevantSentenceExtraction ;
+    leo:hasSource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    leo:hasInput leo:ContextRelevanceInput ;
+    leo:hasLLMInput leo:ContextRelevanceInput ;
+    leo:hasOutput leo:ContextRelevanceOutput ;
+    leo:appliedWithinEvaluationScope leo:ContextRelevanceScope, leo:ContextRelevanceWikiEvalScope ;
+    leo:hasMetricGuidance leo:ContextRelevanceScopeGuidance, leo:ContextRelevanceWikiEvalGuidance ;
+    leo:hasPitfallGuidance leo:ContextRelevanceJudgmentPitfall, leo:ContextRelevanceLongContextPitfall,
+        leo:ContextRelevanceEmptyContextPitfall, leo:RAGASEvaluatorReproducibilityPitfall .
+
+leo:LLMRelevantSentenceExtraction a leo:UnderlyingTechnique ;
+    rdfs:label "LLM-based relevant sentence extraction"@en ;
+    rdfs:comment "Uses a prompted language model to select sentences relevant to a question from a context."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2024.eacl-demo.16/> a leo:PublishedSource ;
+    rdfs:label "RAGAS: Automated Evaluation of Retrieval Augmented Generation"@en ;
+    leo:hasAuthor leo:ShahulEs, leo:JithinJames, leo:LuisEspinosaAnke, leo:StevenSchockaert ;
+    leo:publishedOn "2024-03"^^xsd:gYearMonth .
+
+leo:ShahulEs a foaf:Person ; foaf:name "Shahul Es" .
+leo:JithinJames a foaf:Person ; foaf:name "Jithin James" .
+leo:LuisEspinosaAnke a foaf:Person ; foaf:name "Luis Espinosa Anke" .
+leo:StevenSchockaert a foaf:Person ; foaf:name "Steven Schockaert" .
+
+# 3. Input Prerequisites
+leo:ContextRelevanceInput a leo:LLMMetricInput ;
+    rdfs:label "Context relevance inputs"@en ;
+    rdfs:comment "The original question and retrieved context are needed, together with a prompted LLM. No reference answer or generated answer is required for this calculation."@en ;
+    leo:requiresInputText leo:ContextRelevanceQuestion, leo:ContextRelevanceContext ;
+    leo:requiresPrompt leo:ContextRelevancePrompt .
+
+leo:ContextRelevanceQuestion a leo:InputText ; rdfs:label "Original question"@en .
+leo:ContextRelevanceContext a leo:InputText ; rdfs:label "Retrieved context"@en .
+
+leo:ContextRelevancePrompt a leo:Prompt ;
+    rdfs:label "Relevant context sentence extraction prompt"@en ;
+    rdfs:comment "Asks for unchanged context sentences that can help answer the question. If none are relevant or the context cannot answer the question, the prompt requests the phrase 'Insufficient Information'."@en ;
+    leo:hasSource <https://aclanthology.org/2024.eacl-demo.16/> .
+
+# 4. Output Specification
+leo:ContextRelevanceOutput a leo:NumericOutput ;
+    rdfs:label "Context relevance score"@en ;
+    rdfs:comment "For a nonempty context, the score is the number of extracted relevant sentences divided by the total number of context sentences. The paper uses gpt-3.5-turbo-16k for its prompts, a study configuration rather than a universal requirement."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ContextRelevanceOutputGuidance .
+
+# 5. Evaluation Scope
+leo:ContextRelevanceScope a leo:EvaluationScope ;
+    rdfs:label "RAG retrieved context relevance"@en ;
+    leo:hasTask leo:Retrieval, leo:QuestionAnswering ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasScopeGuidance leo:ContextRelevanceScopeGuidance .
+
+leo:ContextRelevanceWikiEvalScope a leo:EvaluationScope ;
+    rdfs:label "Context relevance on WikiEval"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2024.eacl-demo.16/> ;
+    leo:hasTask leo:Retrieval, leo:QuestionAnswering ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasContext leo:ContextRelevanceWikiEvalContext ;
+    leo:hasScopeGuidance leo:ContextRelevanceWikiEvalGuidance .
+
+leo:ContextRelevanceWikiEvalContext a leo:Context ;
+    rdfs:label "WikiEval pairwise context comparison"@en ;
+    rdfs:comment "The study compares Wikipedia-derived context fragments, adding related but less relevant material to create lower-relevance contexts."@en .
+
+leo:Retrieval a leo:Task ; rdfs:label "Retrieval"@en .
+leo:QuestionAnswering a leo:Task ; rdfs:label "Question Answering"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:ContextRelevanceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting context relevance"@en ;
+    leo:hasBestValueInterpretation "A score near 1 means that the LLM selected nearly all context sentences as relevant to the question; it does not guarantee that its selections are correct." ;
+    leo:hasWorstValueInterpretation "A score near 0 means that few context sentences were selected as relevant relative to the total; it can reflect much irrelevant material or errors in sentence selection." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper sections 3 and 5."@en .
+
+leo:ContextRelevanceScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Context relevance in RAG"@en ;
+    leo:hasMetricScopeInterpretation "Context relevance estimates whether retrieved passages are focused on information useful for answering the question, penalizing redundant material without requiring a human reference answer." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper sections 1 and 3."@en .
+
+leo:ContextRelevanceWikiEvalGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Context relevance in the WikiEval study"@en ;
+    leo:hasMetricScopeInterpretation "The paper reports 0.70 agreement accuracy with human preferences in pairwise context comparisons on WikiEval. This is a study result, not a general accuracy guarantee." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper sections 4-5, table 4."@en .
+
+leo:ContextRelevanceJudgmentPitfall a leo:PitfallGuidance ;
+    rdfs:label "Subjectivity of context selection"@en ;
+    leo:hasPitfallInterpretation "LLM judgments of which sentences are relevant may be subjective or inconsistent." .
+
+leo:ContextRelevanceLongContextPitfall a leo:PitfallGuidance ;
+    rdfs:label "Relevant sentence selection in long contexts"@en ;
+    leo:hasPitfallInterpretation "The paper observes that ChatGPT can struggle to select crucial sentences, especially in longer contexts, which can affect context relevance scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 5."@en .
+
+leo:ContextRelevanceEmptyContextPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty context and insufficient information"@en ;
+    leo:hasPitfallInterpretation "The formula is undefined for a context with no sentences. The paper does not specify a score convention for that case or how the requested 'Insufficient Information' response is converted into a numeric score." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 3, equation 2 and context relevance prompt."@en .
+
+leo:RAGASEvaluatorReproducibilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "RAGAS evaluator reproducibility"@en ;
+    leo:hasPitfallInterpretation "LLM-based evaluation can vary across runs or after an underlying API changes. The paper reports that structured JSON output improved consistency across successive runs; record the evaluator configuration when comparing results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2024.eacl-demo.16/> ;
+    rdfs:comment "Paper section 5.1."@en .

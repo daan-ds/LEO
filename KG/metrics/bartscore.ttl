@@ -1,0 +1,193 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:BARTScore a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "BARTScore" ;
+    rdfs:label "BARTScore"@en ;
+    rdfs:comment "Evaluates generated text using conditional generation likelihood from a pretrained BART sequence-to-sequence model."@en ;
+    rdfs:comment "The paper studies pretrained BART, BART fine-tuned on CNN/DailyMail, further fine-tuning on ParaBank2, and optional prompt-enhanced configurations."@en ;
+    leo:hasUnderlyingTechnique leo:ConditionalGenerationLogLikelihood ;
+    leo:hasSource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    leo:hasInput leo:BARTScoreSourceInput, leo:BARTScoreReferenceInput ;
+    leo:hasOutput leo:BARTScoreOutput ;
+    leo:appliedWithinEvaluationScope leo:BARTScoreSourceScope, leo:BARTScoreSummaryCoverageScope,
+        leo:BARTScoreTranslationScope, leo:BARTScoreDataToTextScope, leo:BARTScoreWMT19Scope ;
+    leo:hasMetricGuidance leo:BARTScoreSourceGuidance, leo:BARTScoreSummaryCoverageGuidance,
+        leo:BARTScoreTranslationGuidance, leo:BARTScoreDataToTextGuidance, leo:BARTScoreWMT19Guidance ;
+    leo:hasPitfallGuidance leo:BARTScoreRelativeScorePitfall, leo:BARTScoreConfigurationPitfall,
+        leo:BARTScoreFactualityPitfall, leo:BARTScoreExtractivePitfall .
+
+leo:ConditionalGenerationLogLikelihood a leo:UnderlyingTechnique ;
+    rdfs:label "Conditional generation log-likelihood"@en ;
+    rdfs:comment "Scores a target text using token log-probabilities conditioned on another text and earlier target tokens."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> a leo:PublishedSource ;
+    rdfs:label "BARTScore: Evaluating Generated Text as Text Generation"@en ;
+    leo:hasAuthor leo:WeizheYuan, leo:GrahamNeubig, leo:PengfeiLiu ;
+    leo:publishedOn "2021"^^xsd:gYear ;
+    rdfs:comment "Yuan, Neubig and Liu, NeurIPS 2021."@en .
+
+leo:WeizheYuan a foaf:Person ; foaf:name "Weizhe Yuan" .
+leo:GrahamNeubig a foaf:Person ; foaf:name "Graham Neubig" .
+leo:PengfeiLiu a foaf:Person ; foaf:name "Pengfei Liu" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:BARTScoreSourceInput a leo:MetricInput ;
+    rdfs:label "Source-based BARTScore inputs"@en ;
+    rdfs:comment "The source-based configuration uses a source text and generated hypothesis, without requiring a reference; it is an alternative to reference-based scoring."@en ;
+    leo:requiresInputText leo:BARTScoreSourceText, leo:BARTScoreCandidate .
+
+leo:BARTScoreReferenceInput a leo:MetricInput ;
+    rdfs:label "Reference-based BARTScore inputs"@en ;
+    rdfs:comment "The reference-based configurations use a generated hypothesis and reference text. The paper describes one or multiple human-created references; multiple-reference aggregation is not specified here."@en ;
+    rdfs:comment "Reference-to-hypothesis scoring is precision-oriented; hypothesis-to-reference scoring is recall-oriented. The bidirectional configuration averages both scores."@en ;
+    leo:requiresInputText leo:BARTScoreCandidate, leo:BARTScoreReference .
+
+leo:BARTScoreCandidate a leo:InputText ;
+    rdfs:label "Generated hypothesis"@en .
+
+leo:BARTScoreSourceText a leo:InputText ;
+    rdfs:label "Source text"@en .
+
+leo:BARTScoreReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The paper describes human-created references, without making human authorship a general requirement for every use."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:BARTScoreOutput a leo:NumericOutput ;
+    rdfs:label "BARTScore conditional log-likelihood score"@en ;
+    rdfs:comment "For a target text given a conditioning text, the paper describes a weighted sum of token log-probabilities and uses equal token weights; an average conditional log-likelihood uses uniform normalized weights. The paper's F-score configuration takes the arithmetic average of the two directional scores, not the harmonic mean of precision and recall."@en ;
+    rdfs:comment "Scores have an upper bound of 0 and no fixed finite lower bound. The scoring direction, model checkpoint, fine-tuning, weighting, optional prompts, and any aggregation must be considered when comparing scores."@en ;
+    rdfs:comment "In the paper's prompt experiments, summarization and data-to-text scores average over a set of prompts; machine translation uses a prompt selected on WMT18. These settings are not requirements of every configuration."@en ;
+    leo:hasMaximumValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:BARTScoreOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:BARTScoreSourceScope a leo:EvaluationScope ;
+    rdfs:label "Source-based generated-text evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasConcern leo:FactualConsistency, leo:Relevance, leo:Fluency, leo:Coherence ;
+    leo:hasScopeGuidance leo:BARTScoreSourceGuidance .
+
+leo:BARTScoreSummaryCoverageScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based summary coverage"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:BARTScoreSummaryCoverageGuidance .
+
+leo:BARTScoreTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:SemanticAdequacy, leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:BARTScoreTranslationGuidance .
+
+leo:BARTScoreDataToTextScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based data-to-text evaluation"@en ;
+    leo:hasTask leo:DataToTextGeneration ;
+    leo:hasConcern leo:Informativeness ;
+    leo:hasScopeGuidance leo:BARTScoreDataToTextGuidance .
+
+leo:BARTScoreWMT19Scope a leo:EvaluationScope ;
+    rdfs:label "BARTScore WMT19 translation study"@en ;
+    rdfs:comment "Study-specific target language, not a universal language restriction."@en ;
+    rdfs:seeAlso <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:SemanticAdequacy, leo:Fluency ;
+    leo:hasContext leo:BARTScoreWMT19Context ;
+    leo:hasScopeGuidance leo:BARTScoreWMT19Guidance .
+
+leo:BARTScoreWMT19Context a leo:Context ;
+    rdfs:label "WMT19 into-English translation study"@en ;
+    rdfs:comment "The paper evaluates translations into English from German, Finnish, Gujarati, Kazakh, Lithuanian, Russian and Chinese."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ;
+    rdfs:label "English"@en .
+
+leo:TextGeneration a leo:Task ; rdfs:label "Text Generation"@en .
+leo:Summarization a leo:Task ; rdfs:label "Summarization"@en .
+leo:MachineTranslation a leo:Task ; rdfs:label "Machine translation"@en .
+leo:DataToTextGeneration a leo:Task ; rdfs:label "Data-to-text generation"@en .
+leo:FactualConsistency a leo:Concern ; rdfs:label "Factual consistency"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+leo:Fluency a leo:Concern ; rdfs:label "Fluency"@en .
+leo:Coherence a leo:Concern ; rdfs:label "Coherence"@en .
+leo:ContentCoverage a leo:Concern ; rdfs:label "Content coverage"@en .
+leo:SemanticAdequacy a leo:Concern ; rdfs:label "Semantic adequacy"@en .
+leo:TranslationQuality a leo:Concern ; rdfs:label "Translation quality"@en .
+leo:Informativeness a leo:Concern ; rdfs:label "Informativeness"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:BARTScoreOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting BARTScore output"@en ;
+    leo:hasBestValueInterpretation "A score closer to 0 indicates that the scored target text has higher conditional likelihood under the chosen model and configuration; this can suggest stronger correspondence, but does not establish text quality." ;
+    leo:hasWorstValueInterpretation "More negative scores indicate lower conditional likelihood of the target given the conditioning text and may suggest weaker correspondence; there is no fixed finite worst score." .
+
+leo:BARTScoreSourceGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Source-to-hypothesis interpretation"@en ;
+    leo:hasMetricScopeInterpretation "The source-to-hypothesis direction assesses the likelihood of generating the hypothesis from the source. The paper proposes it for factuality and relevance, and also for estimating fluency and coherence; it is not a direct proof of factuality or linguistic quality." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 2.2, 3.2 and 4.2.2."@en .
+
+leo:BARTScoreSummaryCoverageGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Summary coverage interpretation"@en ;
+    leo:hasMetricScopeInterpretation "The hypothesis-to-reference direction is recall-oriented and was used for pyramid-based semantic content coverage in summarization." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 3.2 and 4.2.2."@en .
+
+leo:BARTScoreTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Translation interpretation"@en ;
+    leo:hasMetricScopeInterpretation "The paper uses the arithmetic average of reference-to-hypothesis and hypothesis-to-reference scores for machine translation, targeting semantic overlap and adequacy." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 3.2 and 4.2.2."@en .
+
+leo:BARTScoreDataToTextGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Data-to-text interpretation"@en ;
+    leo:hasMetricScopeInterpretation "The paper uses the bidirectional arithmetic-average configuration for data-to-text evaluation, including informativeness judgments on spoken-dialogue utterances." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 4.1.3, 4.2.2 and 4.3.3."@en .
+
+leo:BARTScoreWMT19Guidance a leo:MetricScopeGuidance ;
+    rdfs:label "WMT19 study results"@en ;
+    leo:hasMetricScopeInterpretation "In the paper's seven into-English WMT19 language pairs, Kendall correlations with human judgments vary by language pair and BARTScore configuration; the reported results do not guarantee similar performance elsewhere." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 4.1.3 and 4.3.1, table 3."@en .
+
+leo:BARTScoreRelativeScorePitfall a leo:PitfallGuidance ;
+    rdfs:label "Relative score interpretation"@en ;
+    leo:hasPitfallInterpretation "Scores are useful for relative comparisons, such as ranking outputs under the same configuration; an absolute score alone may not indicate text quality." .
+
+leo:BARTScoreConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "BARTScore configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Direction, fine-tuning and prompts change the evaluation setting and can affect results. Compare scores with care and record the model, scoring direction and prompt configuration." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 3.2-3.3 and 4.2-4.4."@en .
+
+leo:BARTScoreFactualityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Factuality evaluation limitation"@en ;
+    leo:hasPitfallInterpretation "A likelihood score is not a guarantee of factual consistency. In the paper's factuality experiments, paraphrase fine-tuning and prompts did not consistently improve results and sometimes reduced performance." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper sections 4.3.2 and 4.4.2."@en .
+
+leo:BARTScoreExtractivePitfall a leo:PitfallGuidance ;
+    rdfs:label "Extractive summarization study limitation"@en ;
+    leo:hasPitfallInterpretation "In the paper's REALSumm bias analysis, the CNN-fine-tuned configuration was less effective at distinguishing extractive summarization systems than abstractive systems." ;
+    leo:isSupportedBySource <https://proceedings.neurips.cc/paper_files/paper/2021/file/e4d2b6e6fdeca3e60e0f1a62fee3d9dd-Paper.pdf> ;
+    rdfs:comment "Paper section 4.4.3."@en .

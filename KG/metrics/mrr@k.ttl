@@ -1,0 +1,74 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 1. Core Metric Identity
+leo:MRRAtK a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "MRR@K" ;
+    rdfs:label "MRR@K"@en ;
+    rdfs:comment "Mean reciprocal rank at K assesses the rank of the first relevant retrieved item, averaged across queries."@en ;
+    leo:hasUnderlyingTechnique leo:FirstRelevantReciprocalRank ;
+    leo:hasInput leo:MRRAtKInput ;
+    leo:hasOutput leo:MRRAtKOutput ;
+    leo:appliedWithinEvaluationScope leo:MRRAtKScope ;
+    leo:hasMetricGuidance leo:MRRAtKScopeGuidance ;
+    leo:hasPitfallGuidance leo:RetrievalCutoffComparabilityPitfall, leo:EmptyRetrievalEvaluationPitfall,
+        leo:MRRAtKFirstHitPitfall, leo:MRRAtKNoHitPitfall .
+
+leo:FirstRelevantReciprocalRank a leo:UnderlyingTechnique ;
+    rdfs:label "Reciprocal rank of the first relevant item"@en ;
+    rdfs:comment "Uses the reciprocal of the rank of the first relevant item in a ranked result list."@en .
+
+# 2. Provenance
+leo:MRRAtK rdfs:comment "A standard information retrieval metric with no single creator."@en .
+
+# 3. Input Prerequisites
+leo:MRRAtKInput a leo:MetricInput ;
+    rdfs:label "MRR@K inputs"@en ;
+    rdfs:comment "Use ranked result lists for the evaluated queries, a positive cutoff K, and relevance judgments to identify the first relevant item. The judgments are not necessarily reference texts."@en .
+
+# 4. Output Specification
+leo:MRRAtKOutput a leo:NumericOutput ;
+    rdfs:label "MRR@K mean score"@en ;
+    rdfs:comment "For a query with a relevant item in the top K, take the reciprocal of the first relevant item's one-based rank, then average per-query scores across queries. A first relevant item at rank 2 has reciprocal rank 0.50; at rank 3 it is approximately 0.333."@en ;
+    rdfs:comment "The per-query score convention when no relevant item appears within the top K is unspecified."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:MRRAtKOutputGuidance .
+
+# 5. Evaluation Scope
+leo:MRRAtKScope a leo:EvaluationScope ;
+    rdfs:label "First relevant result ranking evaluation"@en ;
+    leo:hasTask leo:Retrieval ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasScopeGuidance leo:MRRAtKScopeGuidance .
+
+leo:Retrieval a leo:Task ; rdfs:label "Retrieval"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:MRRAtKOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting MRR@K"@en ;
+    leo:hasBestValueInterpretation "A mean score near 1 indicates that the first relevant item is usually ranked very highly; a score of 1 means it is first for every evaluated query." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates poor average first-relevant-item ranking under the applicable no-hit convention." .
+
+leo:MRRAtKScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "MRR@K for retrieval ranking"@en ;
+    leo:hasMetricScopeInterpretation "MRR@K summarizes how early the first relevant result appears across queries, considering results only through rank K." .
+
+leo:RetrievalCutoffComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Retrieval cutoff and relevance judgments"@en ;
+    leo:hasPitfallInterpretation "Different cutoff values or relevance judgments can make retrieval scores difficult to compare; check both before comparing results." .
+
+leo:EmptyRetrievalEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty retrieval evaluation set"@en ;
+    leo:hasPitfallInterpretation "An average over no queries or users is undefined; do not assume a score convention for an empty evaluation set." .
+
+leo:MRRAtKFirstHitPitfall a leo:PitfallGuidance ;
+    rdfs:label "Only the first relevant item"@en ;
+    leo:hasPitfallInterpretation "MRR@K focuses on the first relevant result and ignores the quality and coverage of the remaining retrieved results." .
+
+leo:MRRAtKNoHitPitfall a leo:PitfallGuidance ;
+    rdfs:label "No relevant item in the top K"@en ;
+    leo:hasPitfallInterpretation "The per-query reciprocal rank convention when no relevant result appears in the top K is unspecified; do not assume a particular value." .

@@ -1,0 +1,88 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 1. Core Metric Identity
+leo:HitRateAtK a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "Hit Rate@K" ;
+    rdfs:label "Hit Rate@K"@en ;
+    rdfs:comment "Measures the fraction of queries or users with at least one relevant item in the top K results."@en ;
+    leo:hasUnderlyingTechnique leo:TopKRelevanceCounting ;
+    leo:hasInput leo:HitRateAtKInput ;
+    leo:hasOutput leo:HitRateAtKFraction, leo:HitRateAtKPercentage ;
+    leo:appliedWithinEvaluationScope leo:HitRateAtKScope ;
+    leo:hasMetricGuidance leo:HitRateAtKScopeGuidance ;
+    leo:hasPitfallGuidance leo:TopKRankingBlindnessPitfall, leo:RetrievalCutoffComparabilityPitfall,
+        leo:EmptyRetrievalEvaluationPitfall, leo:HitRateAtKCoveragePitfall .
+
+leo:TopKRelevanceCounting a leo:UnderlyingTechnique ;
+    rdfs:label "Top-K relevance counting"@en ;
+    rdfs:comment "Counts or detects relevant items within a ranked list's cutoff."@en .
+
+# 2. Provenance
+leo:HitRateAtK rdfs:comment "A standard information retrieval metric with no single creator."@en .
+
+# 3. Input Prerequisites
+leo:HitRateAtKInput a leo:MetricInput ;
+    rdfs:label "Hit Rate@K inputs"@en ;
+    rdfs:comment "Use ranked result lists for the evaluated queries or users, a positive cutoff K, and relevance judgments for retrieved items. The judgments are not necessarily reference texts."@en .
+
+# 4. Output Specification
+leo:HitRateAtKFraction a leo:NumericOutput ;
+    rdfs:label "Hit Rate@K fraction"@en ;
+    rdfs:comment "Assign each query or user 1 if at least one relevant item occurs in the top K and 0 otherwise; the hit rate is the average of these binary indicators."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:HitRateAtKFractionGuidance .
+
+leo:HitRateAtKPercentage a leo:NumericOutput ;
+    rdfs:label "Hit Rate@K percentage"@en ;
+    rdfs:comment "The mean hit rate expressed as a percentage."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "100.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:HitRateAtKPercentageGuidance .
+
+# 5. Evaluation Scope
+leo:HitRateAtKScope a leo:EvaluationScope ;
+    rdfs:label "Retrieval hit rate evaluation"@en ;
+    leo:hasTask leo:Retrieval ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasScopeGuidance leo:HitRateAtKScopeGuidance .
+
+leo:Retrieval a leo:Task ; rdfs:label "Retrieval"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:HitRateAtKFractionGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting fractional Hit Rate@K"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that nearly every evaluated query or user has at least one relevant item in the top K." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates that many evaluated queries or users have no relevant item in the top K." .
+
+leo:HitRateAtKPercentageGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting percentage Hit Rate@K"@en ;
+    leo:hasBestValueInterpretation "A score near 100% indicates that nearly every evaluated query or user has at least one relevant item in the top K." ;
+    leo:hasWorstValueInterpretation "A score near 0% indicates that many evaluated queries or users have no relevant item in the top K." .
+
+leo:HitRateAtKScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Hit Rate@K for retrieval"@en ;
+    leo:hasMetricScopeInterpretation "Hit Rate@K measures how often the top K contains at least one relevant item across queries or users." .
+
+leo:TopKRankingBlindnessPitfall a leo:PitfallGuidance ;
+    rdfs:label "Ordering within the top K"@en ;
+    leo:hasPitfallInterpretation "The score ignores the order of retrieved items within the top K, so relevant items near the cutoff can appear as favorable as those ranked first." .
+
+leo:RetrievalCutoffComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Retrieval cutoff and relevance judgments"@en ;
+    leo:hasPitfallInterpretation "Different cutoff values or relevance judgments can make retrieval scores difficult to compare; check both before comparing results." .
+
+leo:EmptyRetrievalEvaluationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty retrieval evaluation set"@en ;
+    leo:hasPitfallInterpretation "An average over no queries or users is undefined; do not assume a score convention for an empty evaluation set." .
+
+leo:HitRateAtKCoveragePitfall a leo:PitfallGuidance ;
+    rdfs:label "Coverage beyond the first hit"@en ;
+    leo:hasPitfallInterpretation "The hit indicator does not distinguish one relevant result from several; it can conceal low coverage when multiple relevant items matter." .

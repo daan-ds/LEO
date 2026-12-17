@@ -1,0 +1,123 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:SacreBLEU a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "SacreBLEU" ;
+    rdfs:label "SacreBLEU"@en ;
+    rdfs:comment "SacreBLEU provides a reproducible implementation of BLEU for machine translation, using metric-internal preprocessing and reporting the scoring configuration. BLEU remains a parameterized metric; the tool does not make differently configured scores directly comparable."@en ;
+    leo:hasUnderlyingTechnique leo:ModifiedNGramPrecision ;
+    leo:hasSource <https://aclanthology.org/W18-6319/> ;
+    leo:hasInput leo:SacreBLEUInput ;
+    leo:hasOutput leo:SacreBLEUOutput ;
+    leo:appliedWithinEvaluationScope leo:SacreBLEUTranslationScope ;
+    leo:hasMetricGuidance leo:SacreBLEUTranslationGuidance ;
+    leo:hasPitfallGuidance leo:SemanticPitfall, leo:SacreBLEUConfigurationPitfall,
+        leo:SacreBLEUTestSetPitfall, leo:SacreBLEUReferenceCountPitfall .
+
+leo:ModifiedNGramPrecision a leo:UnderlyingTechnique ;
+    rdfs:label "Modified n-gram precision"@en ;
+    rdfs:comment "Candidate n-gram counts are clipped by the maximum count in any single reference; BLEU combines modified precisions with a brevity penalty."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://aclanthology.org/W18-6319/> a leo:PublishedSource ;
+    rdfs:label "A Call for Clarity in Reporting BLEU Scores"@en ;
+    leo:hasAuthor leo:MattPost ;
+    leo:publishedOn "2018-10"^^xsd:gYearMonth ;
+    rdfs:comment "Post, Proceedings of the Third Conference on Machine Translation, pages 186-191."@en .
+
+<https://aclanthology.org/P02-1040/> a leo:PublishedSource ;
+    rdfs:label "BLEU: a Method for Automatic Evaluation of Machine Translation"@en ;
+    leo:hasAuthor leo:KishorePapineni, leo:SalimRoukos, leo:ToddWard, leo:WeiJingZhu ;
+    leo:publishedOn "2002-07"^^xsd:gYearMonth ;
+    rdfs:comment "Papineni et al., ACL 2002, the original BLEU paper."@en .
+
+leo:MattPost a foaf:Person ; foaf:name "Matt Post" .
+leo:KishorePapineni a foaf:Person ; foaf:name "Kishore Papineni" .
+leo:SalimRoukos a foaf:Person ; foaf:name "Salim Roukos" .
+leo:ToddWard a foaf:Person ; foaf:name "Todd Ward" .
+leo:WeiJingZhu a foaf:Person ; foaf:name "Wei-Jing Zhu" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:SacreBLEUInput a leo:MetricInput ;
+    rdfs:label "SacreBLEU translation inputs"@en ;
+    rdfs:comment "A candidate translation corpus and one or more corresponding reference translations. The 2018 tool expects detokenized system output and applies metric-internal preprocessing; it supplies references for supported test sets."@en ;
+    leo:requiresInputText leo:SacreBLEUCandidate, leo:SacreBLEUReference .
+
+leo:SacreBLEUCandidate a leo:InputText ;
+    rdfs:label "Candidate translation"@en .
+
+leo:SacreBLEUReference a leo:ReferenceText ;
+    rdfs:label "Reference translation"@en ;
+    rdfs:comment "The standard scoring workflow can supply official test-set references; do not assume all possible reference texts come from a particular dataset."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:SacreBLEUOutput a leo:NumericOutput ;
+    rdfs:label "SacreBLEU corpus BLEU score"@en ;
+    rdfs:comment "A corpus-level BLEU score on the 0-100 scale, combining modified n-gram precision and a brevity penalty. Scores depend on the test set, reference count, tokenization, case handling, n-gram order and smoothing."@en ;
+    rdfs:comment "The paper's SacreBLEU 1.2.10 example uses mixed case, one reference, exponential smoothing and 13a tokenization on WMT14 English-German. These identify that example, not universal settings for all versions or uses."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "100.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SacreBLEUOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:SacreBLEUTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:SacreBLEUTranslationGuidance .
+
+leo:MachineTranslation a leo:Task ; rdfs:label "Machine translation"@en .
+leo:TranslationQuality a leo:Concern ; rdfs:label "Translation quality"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:SacreBLEUOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting SacreBLEU scores"@en ;
+    leo:hasBestValueInterpretation "A score near 100 indicates high modified n-gram precision against the references and little or no brevity penalty." ;
+    leo:hasWorstValueInterpretation "A score near 0 can reflect low modified n-gram precision or a substantial brevity penalty. In an unsmoothed configuration, a zero precision at one n-gram order makes the geometric mean zero even if other orders match." ;
+    leo:isSupportedBySource <https://aclanthology.org/P02-1040/> ;
+    rdfs:comment "BLEU paper section 2; score scale is expressed here as 0-100."@en .
+
+leo:SacreBLEUTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SacreBLEU in machine translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "SacreBLEU facilitates comparable corpus BLEU reporting by applying metric-internal preprocessing and providing a version string documenting the scoring configuration. It does not replace checking that test sets and settings match." ;
+    leo:isSupportedBySource <https://aclanthology.org/W18-6319/> ;
+    rdfs:comment "Post 2018, sections 2 and 3.3."@en .
+
+leo:SemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Surface overlap and semantic equivalence"@en ;
+    leo:hasPitfallInterpretation "This metric measures surface-level similarity to reference translations; a high score alone does not establish semantic equivalence or overall translation quality." .
+
+leo:SacreBLEUConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "SacreBLEU configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Different preprocessing, case handling, tokenization, smoothing, n-gram order and reference settings can change BLEU scores. Record and compare the SacreBLEU version and configuration; using the tool alone does not ensure two scores are comparable." ;
+    leo:isSupportedBySource <https://aclanthology.org/W18-6319/> ;
+    rdfs:comment "Post 2018, sections 2.1-2.3 and 3.3."@en .
+
+leo:SacreBLEUTestSetPitfall a leo:PitfallGuidance ;
+    rdfs:label "Test-set version comparability"@en ;
+    leo:hasPitfallInterpretation "Test-set versions must be identified when comparing scores. The paper describes distinct official-evaluation and restored versions of WMT14 English-German, whose sizes differ." ;
+    leo:isSupportedBySource <https://aclanthology.org/W18-6319/> ;
+    rdfs:comment "Post 2018, sections 2.4 and 3.3."@en .
+
+leo:SacreBLEUReferenceCountPitfall a leo:PitfallGuidance ;
+    rdfs:label "Reference count comparability"@en ;
+    leo:hasPitfallInterpretation "The number of reference translations can materially affect BLEU scores; compare evaluations with attention to the reference count as well as the test set." ;
+    leo:isSupportedBySource <https://aclanthology.org/W18-6319/> ;
+    rdfs:comment "Post 2018, section 2.1."@en .

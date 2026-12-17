@@ -1,0 +1,140 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:ROUGEW a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "ROUGE-W" ;
+    rdfs:label "ROUGE-W"@en ;
+    rdfs:comment "Recall-Oriented Understudy for Gisting Evaluation, weighted longest common subsequence measure: a reference-based comparison that gives more credit to consecutive in-order word matches than to fragmented matches."@en ;
+    rdfs:comment "The paper extends the unweighted LCS approach used by ROUGE-L with a weighting function for consecutive matches. Its multiple-reference procedure selects the highest pairwise score; the ROUGE package uses leave-one-out jackknifing and averages the resulting best scores."@en ;
+    leo:hasUnderlyingTechnique leo:WeightedLongestCommonSubsequence ;
+    leo:hasSource <https://aclanthology.org/W04-1013/> ;
+    leo:hasInput leo:ROUGEWInput ;
+    leo:hasOutput leo:ROUGEWSentenceOutput ;
+    leo:appliedWithinEvaluationScope leo:ROUGEWTextGenerationScope,
+        leo:ROUGEWSummarizationScope, leo:ROUGEWDUCStudyScope ;
+    leo:hasMetricGuidance leo:ROUGEWTextGenerationGuidance,
+        leo:ROUGEWSummarizationGuidance, leo:ROUGEWDUCStudyGuidance ;
+    leo:hasPitfallGuidance leo:ExactWordOverlapSemanticPitfall,
+        leo:ROUGEWConfigurationPitfall, leo:ROUGEWZeroOverlapPitfall .
+
+leo:WeightedLongestCommonSubsequence a leo:UnderlyingTechnique ;
+    rdfs:label "Weighted longest common subsequence"@en ;
+    rdfs:comment "A subsequence matching technique that gives additional credit to consecutive in-order matches."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://aclanthology.org/W04-1013/> a leo:PublishedSource ;
+    rdfs:label "ROUGE: A Package for Automatic Evaluation of Summaries"@en ;
+    leo:hasAuthor leo:ChinYewLin ;
+    leo:publishedOn "2004-07"^^xsd:gYearMonth .
+
+leo:ChinYewLin a foaf:Person ;
+    foaf:name "Chin-Yew Lin" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:ROUGEWInput a leo:MetricInput ;
+    rdfs:label "ROUGE-W input requirements"@en ;
+    rdfs:comment "A candidate text and one or more reference texts. The original summarization study uses human-written reference summaries."@en ;
+    leo:requiresInputText leo:ROUGEWCandidate, leo:ROUGEWReference .
+
+leo:ROUGEWCandidate a leo:InputText ;
+    rdfs:label "Candidate generated text"@en .
+
+leo:ROUGEWReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The original paper evaluates candidate summaries against human reference summaries."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:ROUGEWSentenceOutput a leo:NumericOutput ;
+    rdfs:label "ROUGE-W sentence-pair F-measure"@en ;
+    rdfs:comment "For two sentence sequences, the paper normalizes weighted LCS using the reference and candidate lengths to obtain recall and precision, then combines them in an F-measure with beta weighting. The 0-to-1 range describes normalized scores with nonempty inputs and an applicable zero-overlap convention."@en ;
+    rdfs:comment "The paper describes a polynomial weighting function f(k) = k^a and tests a = 1.2 in ROUGE package version 1.2.1. In its DUC evaluation, beta is set very large so the paper considers recall alone. These settings are study-specific, not universal defaults."@en ;
+    rdfs:comment "The paper also reports summary-level study results but does not clearly specify how its sentence-pair weighted-LCS formula is aggregated for multi-sentence summaries; this output does not assert a summary-level formula or bound."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ROUGEWSentenceOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:ROUGEWTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasScopeGuidance leo:ROUGEWTextGenerationGuidance .
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+
+leo:ROUGEWSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Summarization content coverage evaluation"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGEWSummarizationGuidance .
+
+leo:Summarization a leo:Task ;
+    rdfs:label "Summarization"@en .
+
+leo:ContentCoverage a leo:Concern ;
+    rdfs:label "Content coverage"@en .
+
+leo:ROUGEWDUCStudyScope a leo:EvaluationScope ;
+    rdfs:label "ROUGE 2004 DUC summarization study"@en ;
+    rdfs:comment "The original study evaluates single- and multi-document summaries using DUC 2001, 2002, and 2003 data; this is not a restriction on ROUGE-W's general scope."@en ;
+    rdfs:seeAlso <https://aclanthology.org/W04-1013/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGEWDUCStudyGuidance .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:ROUGEWSentenceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting sentence-pair ROUGE-W"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates strong weighted in-order overlap under the selected normalization and precision-recall weighting; consecutive matches receive more credit than fragmented matches." ;
+    leo:hasWorstValueInterpretation "A score near 0 can reflect little matching word overlap, fragmented matches, or a length mismatch, depending on the weighting and normalization." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 4; interpretation applies to defined, normalized sentence-pair scores."@en .
+
+leo:ROUGEWTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-W in text generation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-W compares generated and reference text using weighted in-order word matches, favoring consecutive matches over fragmented overlap." .
+
+leo:ROUGEWSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-W in summarization evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-W uses weighted in-order word overlap as a proxy for summary similarity. The original study compares system-average scores with human-assigned content coverage scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 4 and 6."@en .
+
+leo:ROUGEWDUCStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-W results in the 2004 DUC study"@en ;
+    leo:hasMetricScopeInterpretation "In the DUC study, ROUGE-W correlated well with human judgments on the 100-word single-document and very short single-document tasks, but did not perform well on the studied 100-word multi-document tasks. These system-level findings do not guarantee similar results elsewhere." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 6, tables 1-3."@en .
+
+leo:ExactWordOverlapSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Exact word overlap and semantic similarity"@en ;
+    leo:hasPitfallInterpretation "Exact word matching can miss semantic similarity expressed with different wording; a high overlap score alone does not establish semantic equivalence." .
+
+leo:ROUGEWConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "ROUGE-W configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Compare scores only after checking the matching weight function, precision-recall weighting, reference texts and count, multi-reference aggregation, and preprocessing such as stemming or stopword removal. The paper describes maximum-pairwise scoring and a jackknifed package procedure; implementations need not use the same choices." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 2.1, 4 and 6."@en .
+
+leo:ROUGEWZeroOverlapPitfall a leo:PitfallGuidance ;
+    rdfs:label "Zero-overlap F-measure convention"@en ;
+    leo:hasPitfallInterpretation "When weighted recall and precision are both zero, the printed F-measure is a zero-over-zero expression. Check how the implementation handles this case rather than assuming a numerical result from the formula alone." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 4, equation 15; the zero-over-zero case follows from the printed formula."@en .

@@ -1,0 +1,147 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:GEMBAStars a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "GEMBA-stars" ;
+    rdfs:label "GEMBA-stars"@en ;
+    rdfs:comment "Zero-shot LLM translation-quality classification using a one-to-five star scale, with or without a reference. The paper's prompt describes all five star levels."@en ;
+    leo:isVariantOf leo:GEMBA ;
+    leo:hasUnderlyingTechnique leo:ZeroShotLLMJudgment ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> ;
+    leo:hasInput leo:GEMBAStarsReferenceInput, leo:GEMBAStarsNoReferenceInput ;
+    leo:hasLLMInput leo:GEMBAStarsReferenceInput, leo:GEMBAStarsNoReferenceInput ;
+    leo:hasOutput leo:GEMBAStarsSegmentOutput, leo:GEMBAStarsSystemOutput ;
+    leo:appliedWithinEvaluationScope leo:GEMBAStarsScope, leo:GEMBAStarsStudyScope ;
+    leo:hasMetricGuidance leo:GEMBAStarsScopeGuidance, leo:GEMBAStarsStudyGuidance ;
+    leo:hasPitfallGuidance leo:LLMJudgeConfigurationPitfall, leo:LLMJudgeInvalidResponsePitfall, leo:LLMJudgeTrainingDataPitfall,
+        leo:GEMBAStarsGranularityPitfall, leo:GEMBAStarsParsingPitfall .
+
+leo:GEMBA a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "GEMBA" ;
+    rdfs:label "GEMBA"@en .
+
+leo:ZeroShotLLMJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Zero-shot LLM judgment"@en ;
+    rdfs:comment "A prompted language model judges an input without task-specific examples in the prompt."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2023.eamt-1.19/> a leo:PublishedSource ;
+    rdfs:label "Large Language Models Are State-of-the-Art Evaluators of Translation Quality"@en ;
+    leo:hasAuthor leo:TomKocmi, leo:ChristianFedermann ;
+    leo:publishedOn "2023-06"^^xsd:gYearMonth .
+leo:TomKocmi a foaf:Person ; foaf:name "Tom Kocmi" .
+leo:ChristianFedermann a foaf:Person ; foaf:name "Christian Federmann" .
+
+# 3. Input Prerequisites
+leo:GEMBAStarsReferenceInput a leo:LLMMetricInput ;
+    rdfs:label "GEMBA-stars reference-based inputs"@en ;
+    rdfs:comment "One alternative to reference-free scoring. The paper uses human reference translations, and supplies source and target language names."@en ;
+    leo:requiresInputText leo:GEMBAStarsSource, leo:GEMBAStarsCandidate, leo:GEMBAStarsReference ;
+    leo:requiresPrompt leo:GEMBAStarsReferencePrompt .
+leo:GEMBAStarsNoReferenceInput a leo:LLMMetricInput ;
+    rdfs:label "GEMBA-stars reference-free inputs"@en ;
+    rdfs:comment "The reference-free alternative uses the source and candidate without a reference, plus source and target language names."@en ;
+    leo:requiresInputText leo:GEMBAStarsSource, leo:GEMBAStarsCandidate ;
+    leo:requiresPrompt leo:GEMBAStarsNoReferencePrompt .
+leo:GEMBAStarsSource a leo:InputText ; rdfs:label "Source segment"@en .
+leo:GEMBAStarsCandidate a leo:InputText ; rdfs:label "Candidate translation"@en .
+leo:GEMBAStarsReference a leo:ReferenceText ; rdfs:label "Reference translation"@en .
+leo:GEMBAStarsReferencePrompt a leo:Prompt ;
+    rdfs:label "Reference-based GEMBA-stars prompt"@en ;
+    rdfs:comment "Asks for one to five stars using the source, candidate and human reference, and describes the quality associated with each star level."@en ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:GEMBAStarsNoReferencePrompt a leo:Prompt ;
+    rdfs:label "Reference-free GEMBA-stars prompt"@en ;
+    rdfs:comment "Uses the stars template without the reference-specific wording and input."@en ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> .
+
+# 4. Output Specification
+leo:GEMBAStarsSegmentOutput a leo:NumericOutput ;
+    rdfs:label "Accepted GEMBA-stars segment rating"@en ;
+    rdfs:comment "A parsed segment rating is one of five integer values from 1 to 5; raw model answers may use words or star symbols, or be invalid."@en ;
+    leo:hasMinimumValue "1"^^xsd:decimal ;
+    leo:hasMaximumValue "5"^^xsd:decimal ;
+    leo:hasWorstValue "1"^^xsd:decimal ;
+    leo:hasBestValue "5"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:GEMBAStarsOutputGuidance .
+leo:GEMBAStarsSystemOutput a leo:NumericOutput ;
+    rdfs:label "GEMBA-stars system average"@en ;
+    rdfs:comment "The paper averages parsed segment ratings for a system; an average is not restricted to the five integer segment values."@en ;
+    leo:hasMinimumValue "1"^^xsd:decimal ;
+    leo:hasMaximumValue "5"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:GEMBAStarsAverageGuidance .
+
+# 5. Evaluation Scope
+leo:GEMBAStarsScope a leo:EvaluationScope ;
+    rdfs:label "GEMBA-stars machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:GEMBAStarsScopeGuidance .
+leo:GEMBAStarsStudyScope a leo:EvaluationScope ;
+    rdfs:label "GEMBA-stars WMT22 study"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2023.eamt-1.19/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:GEMBAStarsStudyContext ;
+    leo:hasScopeGuidance leo:GEMBAStarsStudyGuidance .
+leo:GEMBAStarsStudyContext a leo:Context ;
+    rdfs:label "WMT22 MQM evaluation context"@en ;
+    rdfs:comment "The study covers English-to-German, English-to-Russian and Chinese-to-English translations in news, social, conversational and e-commerce text. The linked languages are target languages; these are study conditions, not universal restrictions."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/de>, <http://id.loc.gov/vocabulary/iso639-1/ru>, <http://id.loc.gov/vocabulary/iso639-1/en> .
+<http://id.loc.gov/vocabulary/iso639-1/de> a dcterms:LinguisticSystem ; rdfs:label "German"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ru> a dcterms:LinguisticSystem ; rdfs:label "Russian"@en .
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+leo:MachineTranslation a leo:Task ; rdfs:label "Machine translation"@en .
+leo:TranslationQuality a leo:Concern ; rdfs:label "Translation quality"@en .
+
+# 6. Interpretation Guidance
+leo:GEMBAStarsOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting segment star ratings"@en ;
+    leo:hasWorstValueInterpretation "One star is the prompt's lowest category, describing nonsense or no meaning preserved; it is the judge's assessment." ;
+    leo:hasBestValueInterpretation "Five stars is the prompt's highest category, describing perfect meaning and grammar; it does not prove that the translation is perfect." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Appendix A.3."@en .
+leo:GEMBAStarsAverageGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting average star ratings"@en ;
+    leo:hasBestValueInterpretation "A higher system average reflects higher assigned segment ratings overall, not a single segment's star label." ;
+    leo:hasWorstValueInterpretation "A lower system average reflects lower assigned segment ratings overall, not necessarily the same rating for each segment." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper section 2.2."@en .
+leo:GEMBAStarsScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "GEMBA-stars translation quality guidance"@en ;
+    leo:hasMetricScopeInterpretation "A zero-shot judge rates each translation segment against its source, optionally using a reference. The five prompted categories cover meaning preservation and grammar; the paper averages segment ratings to compare systems." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 1-2 and appendix A.3."@en .
+leo:GEMBAStarsStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "GEMBA-stars WMT22 results"@en ;
+    leo:hasMetricScopeInterpretation "Against MQM judgments, GPT-4 GEMBA-stars reported system-level pairwise accuracy of 91.2% with a reference and 89.1% without one. These results concern the studied language pairs and do not establish equivalent segment-level performance or generalize automatically." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 3-4 and table 3."@en .
+
+leo:LLMJudgeConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Judge model, prompt and reference availability can affect evaluation results. Record these choices when comparing scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:LLMJudgeInvalidResponsePitfall a leo:PitfallGuidance ;
+    rdfs:label "Invalid LLM judge responses"@en ;
+    leo:hasPitfallInterpretation "An LLM judge can return an invalid or out-of-range response. Retrying with added randomness can introduce nondeterminism, and a valid score may still be unavailable." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:LLMJudgeTrainingDataPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge training data uncertainty"@en ;
+    leo:hasPitfallInterpretation "When an LLM judge's training data are not fully known, overlap with evaluation data can be difficult to rule out." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper limitations; the authors consider overlap unlikely but cannot definitively rule it out."@en .
+leo:GEMBAStarsGranularityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Star rating granularity"@en ;
+    leo:hasPitfallInterpretation "Only five segment-level ratings are available, so different translation qualities can receive the same rating; ties can affect segment-level comparisons." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 2.2 and 3.2."@en .
+leo:GEMBAStarsParsingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Parsing star ratings"@en ;
+    leo:hasPitfallInterpretation "Star responses can use numbers, words or symbols, including responses in the target language. Parsing rules affect which responses are accepted." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper section 4.5 and appendix A.3."@en .

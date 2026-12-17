@@ -1,0 +1,151 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:GEMBAClasses a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "GEMBA-classes" ;
+    rdfs:label "GEMBA-classes"@en ;
+    rdfs:comment "Zero-shot LLM translation-quality classification into five labels, with or without a reference. The paper converts labels to numerical values for system-level aggregation."@en ;
+    leo:isVariantOf leo:GEMBA ;
+    leo:hasUnderlyingTechnique leo:ZeroShotLLMJudgment ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> ;
+    leo:hasInput leo:GEMBAClassesReferenceInput, leo:GEMBAClassesNoReferenceInput ;
+    leo:hasLLMInput leo:GEMBAClassesReferenceInput, leo:GEMBAClassesNoReferenceInput ;
+    leo:hasOutput leo:GEMBAClassesLabelOutput, leo:GEMBAClassesNumericOutput, leo:GEMBAClassesSystemOutput ;
+    leo:appliedWithinEvaluationScope leo:GEMBAClassesScope, leo:GEMBAClassesStudyScope ;
+    leo:hasMetricGuidance leo:GEMBAClassesScopeGuidance, leo:GEMBAClassesStudyGuidance ;
+    leo:hasPitfallGuidance leo:LLMJudgeConfigurationPitfall, leo:LLMJudgeInvalidResponsePitfall, leo:LLMJudgeTrainingDataPitfall,
+        leo:GEMBAClassesGranularityPitfall, leo:GEMBAClassesMappingPitfall,
+        leo:GEMBAClassesAveragePitfall .
+
+leo:GEMBA a leo:Metric, leo:LLMJudgedMetric ;
+    leo:hasName "GEMBA" ;
+    rdfs:label "GEMBA"@en .
+
+leo:ZeroShotLLMJudgment a leo:UnderlyingTechnique ;
+    rdfs:label "Zero-shot LLM judgment"@en ;
+    rdfs:comment "A prompted language model judges an input without task-specific examples in the prompt."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2023.eamt-1.19/> a leo:PublishedSource ;
+    rdfs:label "Large Language Models Are State-of-the-Art Evaluators of Translation Quality"@en ;
+    leo:hasAuthor leo:TomKocmi, leo:ChristianFedermann ;
+    leo:publishedOn "2023-06"^^xsd:gYearMonth .
+leo:TomKocmi a foaf:Person ; foaf:name "Tom Kocmi" .
+leo:ChristianFedermann a foaf:Person ; foaf:name "Christian Federmann" .
+
+# 3. Input Prerequisites
+leo:GEMBAClassesReferenceInput a leo:LLMMetricInput ;
+    rdfs:label "GEMBA-classes reference-based inputs"@en ;
+    rdfs:comment "One alternative to reference-free scoring. The paper uses human reference translations, and supplies source and target language names."@en ;
+    leo:requiresInputText leo:GEMBAClassesSource, leo:GEMBAClassesCandidate, leo:GEMBAClassesReference ;
+    leo:requiresPrompt leo:GEMBAClassesReferencePrompt .
+leo:GEMBAClassesNoReferenceInput a leo:LLMMetricInput ;
+    rdfs:label "GEMBA-classes reference-free inputs"@en ;
+    rdfs:comment "The reference-free alternative uses the source and candidate without a reference, plus source and target language names."@en ;
+    leo:requiresInputText leo:GEMBAClassesSource, leo:GEMBAClassesCandidate ;
+    leo:requiresPrompt leo:GEMBAClassesNoReferencePrompt .
+leo:GEMBAClassesSource a leo:InputText ; rdfs:label "Source segment"@en .
+leo:GEMBAClassesCandidate a leo:InputText ; rdfs:label "Candidate translation"@en .
+leo:GEMBAClassesReference a leo:ReferenceText ; rdfs:label "Reference translation"@en .
+leo:GEMBAClassesReferencePrompt a leo:Prompt ;
+    rdfs:label "Reference-based GEMBA-classes prompt"@en ;
+    rdfs:comment "Asks for one of five quality labels using the source, candidate and human reference."@en ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:GEMBAClassesNoReferencePrompt a leo:Prompt ;
+    rdfs:label "Reference-free GEMBA-classes prompt"@en ;
+    rdfs:comment "Uses the classes template without the reference-specific wording and input."@en ;
+    leo:hasSource <https://aclanthology.org/2023.eamt-1.19/> .
+
+# 4. Output Specification
+leo:GEMBAClassesLabelOutput a leo:TextualOutput ;
+    rdfs:label "GEMBA-classes segment label"@en ;
+    rdfs:comment "The paper's five labels distinguish no meaning preserved; some meaning preserved but not understandable; some meaning preserved and understandable; most meaning preserved with minor issues; and a perfect translation. A raw model response may be invalid."@en .
+leo:GEMBAClassesNumericOutput a leo:NumericOutput ;
+    rdfs:label "GEMBA-classes numerical segment value"@en ;
+    rdfs:comment "The paper assigns numerical values from 0 to 4 to class labels before averaging, but does not state the exact label-to-number mapping. Endpoint interpretations below group multiple labels and should not be read as a paper-specified mapping."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "4"^^xsd:decimal ;
+    leo:hasWorstValue "0"^^xsd:decimal ;
+    leo:hasBestValue "4"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:GEMBAClassesEndpointGuidance .
+leo:GEMBAClassesSystemOutput a leo:NumericOutput ;
+    rdfs:label "GEMBA-classes system average"@en ;
+    rdfs:comment "The paper averages the numerical values assigned to segment labels; a system average need not be an integer or a class label."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "4"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:GEMBAClassesAverageGuidance .
+
+# 5. Evaluation Scope
+leo:GEMBAClassesScope a leo:EvaluationScope ;
+    rdfs:label "GEMBA-classes machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:GEMBAClassesScopeGuidance .
+leo:GEMBAClassesStudyScope a leo:EvaluationScope ;
+    rdfs:label "GEMBA-classes WMT22 study"@en ;
+    rdfs:seeAlso <https://aclanthology.org/2023.eamt-1.19/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:GEMBAClassesStudyContext ;
+    leo:hasScopeGuidance leo:GEMBAClassesStudyGuidance .
+leo:GEMBAClassesStudyContext a leo:Context ;
+    rdfs:label "WMT22 MQM evaluation context"@en ;
+    rdfs:comment "The study covers English-to-German, English-to-Russian and Chinese-to-English translations in news, social, conversational and e-commerce text. The linked languages are target languages; these are study conditions, not universal restrictions."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/de>, <http://id.loc.gov/vocabulary/iso639-1/ru>, <http://id.loc.gov/vocabulary/iso639-1/en> .
+<http://id.loc.gov/vocabulary/iso639-1/de> a dcterms:LinguisticSystem ; rdfs:label "German"@en .
+<http://id.loc.gov/vocabulary/iso639-1/ru> a dcterms:LinguisticSystem ; rdfs:label "Russian"@en .
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ; rdfs:label "English"@en .
+leo:MachineTranslation a leo:Task ; rdfs:label "Machine translation"@en .
+leo:TranslationQuality a leo:Concern ; rdfs:label "Translation quality"@en .
+
+# 6. Interpretation Guidance
+leo:GEMBAClassesEndpointGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting GEMBA-classes endpoint values"@en ;
+    leo:hasWorstValueInterpretation "Class 0 is associated with no meaning preserved or some meaning preserved but not understandable, indicating a severely inadequate or unusable translation in the judge's assessment." ;
+    leo:hasBestValueInterpretation "Class 4 is associated with most meaning preserved with minor issues or a perfect translation, indicating a largely or fully adequate translation in the judge's assessment." ;
+    rdfs:comment "These grouped endpoint interpretations do not establish the paper's exact mapping from its five distinct labels to numerical values."@en .
+leo:GEMBAClassesAverageGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting average class values"@en ;
+    leo:hasBestValueInterpretation "A higher system average reflects higher assigned numerical class values overall; the average is not itself a segment label." ;
+    leo:hasWorstValueInterpretation "A lower system average reflects lower assigned numerical class values overall; it does not imply the same label for every segment." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper section 2.2; the paper does not state the exact numerical mapping."@en .
+leo:GEMBAClassesScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "GEMBA-classes translation quality guidance"@en ;
+    leo:hasMetricScopeInterpretation "A zero-shot judge classifies each translation segment against its source, optionally using a reference. The paper converts the five quality labels to numerical values and averages them to compare systems." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 1-2 and appendix A.4."@en .
+leo:GEMBAClassesStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "GEMBA-classes WMT22 results"@en ;
+    leo:hasMetricScopeInterpretation "Against MQM judgments, GPT-4 GEMBA-classes reported system-level pairwise accuracy of 89.1% with a reference and 91.2% without one. These results concern the studied language pairs and do not establish equivalent segment-level performance or generalize automatically." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper sections 3-4 and table 3."@en .
+
+leo:LLMJudgeConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge configuration and comparability"@en ;
+    leo:hasPitfallInterpretation "Judge model, prompt and reference availability can affect evaluation results. Record these choices when comparing scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:LLMJudgeInvalidResponsePitfall a leo:PitfallGuidance ;
+    rdfs:label "Invalid LLM judge responses"@en ;
+    leo:hasPitfallInterpretation "An LLM judge can return an invalid or out-of-range response. Retrying with added randomness can introduce nondeterminism, and a valid score may still be unavailable." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> .
+leo:LLMJudgeTrainingDataPitfall a leo:PitfallGuidance ;
+    rdfs:label "LLM judge training data uncertainty"@en ;
+    leo:hasPitfallInterpretation "When an LLM judge's training data are not fully known, overlap with evaluation data can be difficult to rule out." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper limitations; the authors consider overlap unlikely but cannot definitively rule it out."@en .
+leo:GEMBAClassesGranularityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Class label granularity"@en ;
+    leo:hasPitfallInterpretation "Five discrete labels lose distinctions within each category. Different translations can receive the same label, and category boundaries may be ambiguous." .
+leo:GEMBAClassesMappingPitfall a leo:PitfallGuidance ;
+    rdfs:label "Class label mapping ambiguity"@en ;
+    leo:hasPitfallInterpretation "The paper lists five distinct quality labels and assigns numerical values from 0 to 4 for aggregation but does not give the exact mapping. Check the scoring implementation before interpreting or comparing numerical values." ;
+    leo:isSupportedBySource <https://aclanthology.org/2023.eamt-1.19/> ;
+    rdfs:comment "Paper section 2.2 and appendix A.4."@en .
+leo:GEMBAClassesAveragePitfall a leo:PitfallGuidance ;
+    rdfs:label "Averaging ordinal class values"@en ;
+    leo:hasPitfallInterpretation "Averaging numerical class labels treats their numerical differences as meaningful distances; category labels alone do not establish that the distances between quality levels are equal." .

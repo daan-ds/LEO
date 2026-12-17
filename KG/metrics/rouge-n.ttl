@@ -1,0 +1,144 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:ROUGEN a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "ROUGE-N" ;
+    rdfs:label "ROUGE-N"@en ;
+    rdfs:comment "Recall-Oriented Understudy for Gisting Evaluation, n-gram measure: a reference-based measure of adjacent n-gram overlap in generated text. ROUGE-1 and ROUGE-2 use unigrams and bigrams, respectively."@en ;
+    leo:hasUnderlyingTechnique leo:NGramRecall ;
+    leo:hasSource <https://aclanthology.org/W04-1013/> ;
+    leo:hasInput leo:ROUGENInput ;
+    leo:hasOutput leo:ROUGENOutput ;
+    leo:appliedWithinEvaluationScope leo:ROUGENTextGenerationScope,
+        leo:ROUGENSummarizationScope, leo:ROUGENDUCStudyScope ;
+    leo:hasMetricGuidance leo:ROUGENTextGenerationGuidance,
+        leo:ROUGENSummarizationGuidance, leo:ROUGENDUCStudyGuidance ;
+    leo:hasPitfallGuidance leo:ROUGENSemanticPitfall,
+        leo:ROUGENRecallPitfall, leo:ROUGENConfigurationPitfall,
+        leo:ROUGENShortSummaryPitfall .
+
+leo:NGramRecall a leo:UnderlyingTechnique ;
+    rdfs:label "N-gram recall"@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://aclanthology.org/W04-1013/> a leo:PublishedSource ;
+    rdfs:label "ROUGE: A Package for Automatic Evaluation of Summaries"@en ;
+    leo:hasAuthor leo:ChinYewLin ;
+    leo:publishedOn "2004-07"^^xsd:gYearMonth .
+
+leo:ChinYewLin a foaf:Person ;
+    foaf:name "Chin-Yew Lin" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:ROUGENInput a leo:MetricInput ;
+    rdfs:label "ROUGE-N input requirements"@en ;
+    rdfs:comment "A candidate text and one or more reference texts. The original summarization study uses human-written reference summaries."@en ;
+    leo:requiresInputText leo:ROUGENCandidate, leo:ROUGENReference .
+
+leo:ROUGENCandidate a leo:InputText ;
+    rdfs:label "Candidate generated text"@en .
+
+leo:ROUGENReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The original paper evaluates candidate summaries against human reference summaries."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:ROUGENOutput a leo:NumericOutput ;
+    rdfs:label "ROUGE-N recall score"@en ;
+    rdfs:comment "For a single reference, the paper defines n-gram recall as the count of overlapping n-grams divided by the number of reference n-grams. Its section 2 equation sums matching and reference counts across references; section 2.1 instead describes taking the maximum pairwise score, with the ROUGE package averaging maxima over leave-one-out reference sets. These multi-reference procedures need not yield the same score."@en ;
+    rdfs:comment "The 2004 study tests n-gram orders 1 through 9 and compares original, Porter-stemmed, and stopword-removed texts, as well as single and multiple references. These are study configurations, not universal defaults. The recall ratio requires a nonzero reference n-gram count; the paper does not specify a general zero-denominator convention."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ROUGENOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:ROUGENTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasScopeGuidance leo:ROUGENTextGenerationGuidance .
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+
+leo:ROUGENSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Summarization content coverage evaluation"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGENSummarizationGuidance .
+
+leo:Summarization a leo:Task ;
+    rdfs:label "Summarization"@en .
+
+leo:ContentCoverage a leo:Concern ;
+    rdfs:label "Content coverage"@en .
+
+leo:ROUGENDUCStudyScope a leo:EvaluationScope ;
+    rdfs:label "ROUGE 2004 DUC summarization study"@en ;
+    rdfs:comment "The original study evaluates single- and multi-document summaries using DUC 2001, 2002, and 2003 data; this is not a restriction on ROUGE-N's general scope."@en ;
+    rdfs:seeAlso <https://aclanthology.org/W04-1013/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGENDUCStudyGuidance .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:ROUGENOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting ROUGE-N recall scores"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that a high proportion of reference n-gram occurrences match the candidate under the selected scoring configuration." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates little matching overlap relative to the reference n-gram count under the selected scoring configuration." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 2 and 2.1; interpretation applies when the score is defined."@en .
+
+leo:ROUGENTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-N in text generation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-N compares adjacent n-grams in generated text with reference text using n-gram recall." .
+
+leo:ROUGENSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-N in summarization evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-N measures reference n-gram overlap as a proxy for summary content coverage. The original study compares system-average scores with human-assigned coverage scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 2 and 6."@en .
+
+leo:ROUGENDUCStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-N results in the 2004 DUC study"@en ;
+    leo:hasMetricScopeInterpretation "In the DUC study, ROUGE-2 performed well for the 100-word single-document tasks, whereas ROUGE-1 performed well for very short single-document summaries and higher n-gram orders performed worse. Correlations and the effects of reference count and preprocessing varied across tasks; these system-level findings do not guarantee similar results elsewhere." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 6, tables 1-3."@en .
+
+leo:ROUGENSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "N-gram overlap and semantic similarity"@en ;
+    leo:hasPitfallInterpretation "Exact n-gram overlap may miss semantic similarity expressed with different wording; a high overlap score alone does not establish semantic equivalence." .
+
+leo:ROUGENRecallPitfall a leo:PitfallGuidance ;
+    rdfs:label "Recall does not assess all candidate content"@en ;
+    leo:hasPitfallInterpretation "A high recall score does not by itself establish that all candidate content is correct or concise: extra candidate n-grams that do not match the reference are not directly penalized by the recall denominator." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 2, equation 1, for the recall formula."@en .
+
+leo:ROUGENConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "ROUGE-N configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Scores should be compared only with attention to n-gram order, reference texts and count, multi-reference aggregation, and preprocessing such as stemming or stopword removal. The paper describes both a pooled-reference formula and a maximum-pairwise procedure with jackknifing in its package; these choices can produce different scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 2, 2.1 and 6."@en .
+
+leo:ROUGENShortSummaryPitfall a leo:PitfallGuidance ;
+    rdfs:label "N-gram order and very short summaries"@en ;
+    leo:hasPitfallInterpretation "The usefulness of an n-gram order depends on the evaluation setting: in the paper's very short single-document summary task, ROUGE-N with n greater than 1 correlated less well with human judgments than ROUGE-1. Do not assume the same result for every task." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 6, table 2."@en .

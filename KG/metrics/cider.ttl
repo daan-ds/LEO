@@ -1,0 +1,106 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:CIDEr a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "CIDEr" ;
+    rdfs:label "CIDEr"@en ;
+    rdfs:comment "Consensus-based Image Description Evaluation compares a candidate caption with human reference descriptions using TF-IDF-weighted n-gram cosine similarities."@en ;
+    leo:hasUnderlyingTechnique leo:TFIDFNGramCosineSimilarity ;
+    leo:hasSource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    leo:hasInput leo:CIDErInput ;
+    leo:hasOutput leo:CIDErOutput ;
+    leo:appliedWithinEvaluationScope leo:CIDErCaptioningScope ;
+    leo:hasMetricGuidance leo:CIDErCaptioningGuidance ;
+    leo:hasPitfallGuidance leo:ExactWordOverlapSemanticPitfall,
+        leo:CIDErReferenceCountPitfall, leo:CIDErGamingPitfall,
+        leo:CIDErConfigurationPitfall, leo:CIDErConsensusPitfall .
+
+leo:TFIDFNGramCosineSimilarity a leo:UnderlyingTechnique ;
+    rdfs:label "TF-IDF n-gram cosine similarity"@en ;
+    rdfs:comment "Compares text using cosine similarity between TF-IDF-weighted n-gram vectors."@en .
+
+# 2. Provenance
+<https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> a leo:PublishedSource ;
+    rdfs:label "CIDEr: Consensus-based Image Description Evaluation"@en ;
+    leo:hasAuthor leo:RamakrishnaVedantam, leo:CLawrenceZitnick, leo:DeviParikh ;
+    leo:publishedOn "2015"^^xsd:gYear .
+
+leo:RamakrishnaVedantam a foaf:Person ; foaf:name "Ramakrishna Vedantam" .
+leo:CLawrenceZitnick a foaf:Person ; foaf:name "C. Lawrence Zitnick" .
+leo:DeviParikh a foaf:Person ; foaf:name "Devi Parikh" .
+
+# 3. Input Prerequisites
+leo:CIDErInput a leo:MetricInput ;
+    rdfs:label "CIDEr input requirements"@en ;
+    rdfs:comment "A candidate caption and a set of human reference captions describing the same image. The paper computes inverse document frequency from reference captions across images in the evaluation dataset."@en ;
+    rdfs:comment "The basic metric compares captions; it does not use the image itself as an input to its similarity computation."@en ;
+    leo:requiresInputText leo:CIDErCandidate, leo:CIDErReference .
+
+leo:CIDErCandidate a leo:InputText ;
+    rdfs:label "Candidate image description"@en ;
+    rdfs:comment "The paper evaluates both human-written and machine-generated candidates."@en .
+
+leo:CIDErReference a leo:HumanReferenceText ;
+    rdfs:label "Human reference image description"@en .
+
+# 4. Output Specification
+leo:CIDErOutput a leo:NumericOutput ;
+    rdfs:label "Basic CIDEr caption score"@en ;
+    rdfs:comment "The paper stems candidate and reference words, averages cosine similarities across reference captions for each n-gram order, and combines orders 1 through 4 with uniform weights."@en ;
+    rdfs:comment "The paper does not specify a maximum score for this basic formulation. Its cosine formula does not specify a convention when a vector has zero magnitude."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:CIDErOutputGuidance .
+
+# 5. Evaluation Scope
+leo:CIDErCaptioningScope a leo:EvaluationScope ;
+    rdfs:label "Image captioning evaluation"@en ;
+    leo:hasTask leo:ImageCaptioning ;
+    leo:hasScopeGuidance leo:CIDErCaptioningGuidance .
+
+leo:ImageCaptioning a leo:Task ;
+    rdfs:label "Image captioning"@en .
+
+# 6. Interpretation Guidance
+leo:CIDErOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting basic CIDEr scores"@en ;
+    leo:hasBestValueInterpretation "A higher score indicates closer TF-IDF-weighted n-gram agreement with the reference captions under the chosen configuration; it does not independently establish correctness or completeness of the image description." ;
+    leo:hasWorstValueInterpretation "A low defined score indicates weak weighted n-gram agreement with the reference captions. It does not by itself identify incorrect words, missing visual details, or repetitive phrasing; alternative valid wording can also match poorly." ;
+    leo:isSupportedBySource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    rdfs:comment "Paper sections 1, 4 and 8."@en .
+
+leo:CIDErCaptioningGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "CIDEr in image captioning evaluation"@en ;
+    leo:hasMetricScopeInterpretation "CIDEr estimates agreement with a consensus of human image descriptions. In the paper's PASCAL-50S and ABSTRACT-50S experiments it is evaluated against human pairwise consensus judgments; the reported results are specific to those experiments." ;
+    leo:isSupportedBySource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    rdfs:comment "Paper sections 3, 4 and 7."@en .
+
+leo:ExactWordOverlapSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Exact word overlap and semantic similarity"@en ;
+    leo:hasPitfallInterpretation "Exact word matching can miss semantic similarity expressed with different wording; a high overlap score alone does not establish semantic equivalence." .
+
+leo:CIDErReferenceCountPitfall a leo:PitfallGuidance ;
+    rdfs:label "Reference count and consensus"@en ;
+    leo:hasPitfallInterpretation "The number and selection of reference descriptions affect evaluation of consensus. In the paper's pilot, CIDEr unigram accuracy improved as references increased and gains began to saturate around 50; this does not establish a universal requirement." ;
+    leo:isSupportedBySource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    rdfs:comment "Paper sections 4 and 7.1."@en .
+
+leo:CIDErGamingPitfall a leo:PitfallGuidance ;
+    rdfs:label "CIDEr gaming and repetition"@en ;
+    leo:hasPitfallInterpretation "Optimizing for basic CIDEr can yield high-scoring captions that people judge poorly. The paper reports that repeating high-confidence words in long sentences can increase basic CIDEr scores and introduces CIDEr-D modifications to reduce gaming." ;
+    leo:isSupportedBySource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    rdfs:comment "Paper section 8."@en .
+
+leo:CIDErConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "CIDEr configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Check reference captions, the corpus used for inverse document frequency, stemming, n-gram orders, weighting and score definition before comparing results. The paper's CIDEr-D variant removes stemming, adds a length penalty and clipping, and uses a factor of 10; it is not the same score as basic CIDEr." ;
+    leo:isSupportedBySource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    rdfs:comment "Paper sections 4 and 8."@en .
+
+leo:CIDErConsensusPitfall a leo:PitfallGuidance ;
+    rdfs:label "Consensus versus best description"@en ;
+    leo:hasPitfallInterpretation "Similarity to typical human descriptions is not necessarily the same as being judged the best description. A CIDEr score should not be treated as an independent assessment of image truthfulness or all aspects of caption quality." ;
+    leo:isSupportedBySource <https://www.computer.org/csdl/proceedings-article/cvpr/2015/07299087/12OmNAZfxML> ;
+    rdfs:comment "Paper section 1 and footnote 1."@en .

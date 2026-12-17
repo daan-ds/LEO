@@ -1,0 +1,163 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:ROUGES a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "ROUGE-S" ;
+    rdfs:label "ROUGE-S"@en ;
+    rdfs:comment "Recall-Oriented Understudy for Gisting Evaluation, skip-bigram measure: a reference-based comparison of in-order word pairs whose words need not be adjacent."@en ;
+    rdfs:comment "The paper describes selecting the highest pairwise score for multiple references; its ROUGE package uses leave-one-out jackknifing and averages the resulting best scores. These are paper-specific procedures, not universal implementation defaults."@en ;
+    leo:hasUnderlyingTechnique leo:SkipBigramOverlap ;
+    leo:hasSource <https://aclanthology.org/W04-1013/> ;
+    leo:hasInput leo:ROUGESInput ;
+    leo:hasOutput leo:ROUGESPairOutput ;
+    leo:appliedWithinEvaluationScope leo:ROUGESTextGenerationScope,
+        leo:ROUGESSummarizationScope, leo:ROUGESTranslationScope,
+        leo:ROUGESDUCStudyScope ;
+    leo:hasMetricGuidance leo:ROUGESTextGenerationGuidance,
+        leo:ROUGESSummarizationGuidance, leo:ROUGESTranslationGuidance,
+        leo:ROUGESDUCStudyGuidance ;
+    leo:hasPitfallGuidance leo:ExactWordOverlapSemanticPitfall,
+        leo:ROUGESConfigurationPitfall, leo:ROUGESSpuriousMatchPitfall,
+        leo:ROUGESZeroPairPitfall .
+
+leo:SkipBigramOverlap a leo:UnderlyingTechnique ;
+    rdfs:label "Skip-bigram overlap"@en ;
+    rdfs:comment "Compares ordered pairs of words while permitting intervening words."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://aclanthology.org/W04-1013/> a leo:PublishedSource ;
+    rdfs:label "ROUGE: A Package for Automatic Evaluation of Summaries"@en ;
+    leo:hasAuthor leo:ChinYewLin ;
+    leo:publishedOn "2004-07"^^xsd:gYearMonth .
+
+leo:ChinYewLin a foaf:Person ;
+    foaf:name "Chin-Yew Lin" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:ROUGESInput a leo:MetricInput ;
+    rdfs:label "ROUGE-S input requirements"@en ;
+    rdfs:comment "A candidate text and one or more reference texts. The original summarization study uses human-written reference summaries."@en ;
+    leo:requiresInputText leo:ROUGESCandidate, leo:ROUGESReference .
+
+leo:ROUGESCandidate a leo:InputText ;
+    rdfs:label "Candidate generated text"@en .
+
+leo:ROUGESReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The original paper evaluates candidate summaries against human reference summaries."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:ROUGESPairOutput a leo:NumericOutput ;
+    rdfs:label "ROUGE-S sequence-pair F-measure"@en ;
+    rdfs:comment "The paper defines skip-bigram recall and precision from the matching pair count and the numbers of eligible reference and candidate pairs, then combines them in an F-measure with beta weighting. The 0-to-1 range assumes matches are counted no more than the available pairs on either side and uses an applicable zero-overlap convention; the paper does not clearly specify repeated-pair matching."@en ;
+    rdfs:comment "An optional maximum skip distance limits intervening words; the paper states that distance 0 reduces to adjacent-bigram overlap. The DUC study tests distances 1, 4 and 9 with ROUGE package version 1.2.1, and compares original, Porter-stemmed, and stopword-removed texts, as well as single and multiple references. These are study configurations, not universal defaults."@en ;
+    rdfs:comment "The paper reports summary-level study results but does not clearly specify multi-sentence aggregation; this output does not assert a summary-level formula or bound."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:ROUGESPairOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:ROUGESTextGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasScopeGuidance leo:ROUGESTextGenerationGuidance .
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+
+leo:ROUGESSummarizationScope a leo:EvaluationScope ;
+    rdfs:label "Summarization content coverage evaluation"@en ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGESSummarizationGuidance .
+
+leo:Summarization a leo:Task ;
+    rdfs:label "Summarization"@en .
+
+leo:ContentCoverage a leo:Concern ;
+    rdfs:label "Content coverage"@en .
+
+leo:ROUGESTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Reference-based machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasScopeGuidance leo:ROUGESTranslationGuidance .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:ROUGESDUCStudyScope a leo:EvaluationScope ;
+    rdfs:label "ROUGE 2004 DUC summarization study"@en ;
+    rdfs:comment "The original study evaluates single- and multi-document summaries using DUC 2001, 2002, and 2003 data; this is not a restriction on ROUGE-S's general scope."@en ;
+    rdfs:seeAlso <https://aclanthology.org/W04-1013/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasConcern leo:ContentCoverage ;
+    leo:hasScopeGuidance leo:ROUGESDUCStudyGuidance .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:ROUGESPairOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting sequence-pair ROUGE-S"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates strong ordered word-pair overlap under the selected skip distance and precision-recall weighting; matching words within a pair need not be adjacent." ;
+    leo:hasWorstValueInterpretation "A score near 0 can reflect few matching ordered word pairs relative to the eligible pairs or a length mismatch, depending on the configuration. It does not imply that individual words are absent from both texts." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 5 and 5.1; interpretation applies to defined, normalized sequence-pair scores."@en .
+
+leo:ROUGESTextGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-S in text generation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-S compares generated and reference text using ordered word-pair matches that may span gaps." .
+
+leo:ROUGESSummarizationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-S in summarization evaluation"@en ;
+    leo:hasMetricScopeInterpretation "ROUGE-S uses skip-bigram overlap as a proxy for summary similarity. The original study compares system-average scores with human-assigned content coverage scores." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 5 and 6."@en .
+
+leo:ROUGESTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-S in translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "The paper describes comparing a candidate translation with reference translations using skip-bigram co-occurrence. Its reported DUC study evaluates summarization rather than translation." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 5 and 6."@en .
+
+leo:ROUGESDUCStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "ROUGE-S results in the 2004 DUC study"@en ;
+    leo:hasMetricScopeInterpretation "In the DUC study, ROUGE-S performed well on the 100-word single-document tasks. ROUGE-S4 and ROUGE-S9 with stopword removal had correlations above 0.70 on the studied 100-word multi-document tasks. These system-level findings and settings do not guarantee similar results elsewhere." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 6, tables 1 and 3."@en .
+
+leo:ExactWordOverlapSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Exact word overlap and semantic similarity"@en ;
+    leo:hasPitfallInterpretation "Exact word matching can miss semantic similarity expressed with different wording; a high overlap score alone does not establish semantic equivalence." .
+
+leo:ROUGESConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "ROUGE-S configuration comparability"@en ;
+    leo:hasPitfallInterpretation "Compare scores only after checking maximum skip distance, precision-recall weighting, repeated-pair handling, reference texts and count, multi-reference aggregation, and preprocessing such as stemming or stopword removal. The paper describes maximum-pairwise scoring and a jackknifed package procedure; implementations need not use the same choices." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 2.1, 5 and 6; the repeated-pair handling qualification reflects the paper's unspecified counting details."@en .
+
+leo:ROUGESSpuriousMatchPitfall a leo:PitfallGuidance ;
+    rdfs:label "Distant skip-bigram matches"@en ;
+    leo:hasPitfallInterpretation "Allowing unlimited gaps can count uninformative ordered pairs as matches. The paper suggests limiting skip distance to reduce such matches; the chosen limit also affects the comparison." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper section 5."@en .
+
+leo:ROUGESZeroPairPitfall a leo:PitfallGuidance ;
+    rdfs:label "Zero and unavailable skip-bigram scores"@en ;
+    leo:hasPitfallInterpretation "A candidate can share individual words with a reference yet have no matching ordered word pair. The paper assigns a score of zero to such an example, although the printed F-measure is 0/0 when both precision and recall are zero. When either sequence has no eligible pairs, its ratio also has a zero denominator; check the implementation's convention instead of inferring a score from the formula." ;
+    leo:isSupportedBySource <https://aclanthology.org/W04-1013/> ;
+    rdfs:comment "Paper sections 5 and 5.1, equations 16-18 and the reversed-word example."@en .

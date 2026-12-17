@@ -1,0 +1,156 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =============================================================================
+# 1. Core Metric Identity
+# =============================================================================
+leo:CTRLEval a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "CTRLEval" ;
+    rdfs:label "CTRLEval"@en ;
+    rdfs:comment "An unsupervised, reference-free metric for controlled text generation. It uses generation probabilities from a pretrained text-infilling model to evaluate coherence, prefix consistency and attribute relevance separately, without task-specific model training."@en ;
+    rdfs:comment "The paper's main experiments use PEGASUS; it also studies BART and T5 as alternative base models."@en ;
+    rdfs:comment "Pattern evaluators combine pretrained model generation probabilities."@en ;
+    leo:hasUnderlyingTechnique leo:TextInfillingProbability, leo:ConditionalGenerationLogLikelihood ;
+    leo:hasSource <https://aclanthology.org/2022.acl-long.164/> ;
+    leo:hasInput leo:CTRLEvalCoherenceInput, leo:CTRLEvalConsistencyInput,
+        leo:CTRLEvalAttributeInput ;
+    leo:hasOutput leo:CTRLEvalCoherenceOutput, leo:CTRLEvalConsistencyOutput,
+        leo:CTRLEvalAttributeOutput ;
+    leo:appliedWithinEvaluationScope leo:CTRLEvalScope ;
+    leo:hasMetricGuidance leo:CTRLEvalScopeGuidance ;
+    leo:hasPitfallGuidance leo:CTRLEvalRelativeScorePitfall,
+        leo:CTRLEvalPatternPitfall, leo:CTRLEvalGeneralizationPitfall .
+
+leo:TextInfillingProbability a leo:UnderlyingTechnique ;
+    rdfs:label "Text-infilling generation probability"@en ;
+    rdfs:comment "Uses a pretrained text-infilling model's generation probabilities for masked portions of text."@en .
+
+leo:ConditionalGenerationLogLikelihood a leo:UnderlyingTechnique ;
+    rdfs:label "Conditional generation log-likelihood"@en ;
+    rdfs:comment "The coherence and consistency aspects combine conditional log-probabilities of text under infilling patterns."@en .
+
+# =============================================================================
+# 2. Provenance
+# =============================================================================
+<https://aclanthology.org/2022.acl-long.164/> a leo:PublishedSource ;
+    rdfs:label "CTRLEval: An Unsupervised Reference-Free Metric for Evaluating Controlled Text Generation"@en ;
+    leo:hasAuthor leo:PeiKe, leo:HaoZhou, leo:YankaiLin, leo:PengLi,
+        leo:JieZhou, leo:XiaoyanZhu, leo:MinlieHuang ;
+    leo:publishedOn "2022-05"^^xsd:gYearMonth ;
+    rdfs:comment "Ke et al., ACL 2022, pages 2306-2319."@en .
+
+leo:PeiKe a foaf:Person ; foaf:name "Pei Ke" .
+leo:HaoZhou a foaf:Person ; foaf:name "Hao Zhou" .
+leo:YankaiLin a foaf:Person ; foaf:name "Yankai Lin" .
+leo:PengLi a foaf:Person ; foaf:name "Peng Li" .
+leo:JieZhou a foaf:Person ; foaf:name "Jie Zhou" .
+leo:XiaoyanZhu a foaf:Person ; foaf:name "Xiaoyan Zhu" .
+leo:MinlieHuang a foaf:Person ; foaf:name "Minlie Huang" .
+
+# =============================================================================
+# 3. Input Prerequisites
+# =============================================================================
+leo:CTRLEvalCoherenceInput a leo:MetricInput ;
+    rdfs:label "CTRLEval coherence inputs"@en ;
+    rdfs:comment "The coherence aspect uses the generated text, its sentence segmentation, a text-infilling model and the information needed for sentence-specificity weights. The paper estimates word frequencies on BookCorpus."@en ;
+    leo:requiresInputText leo:CTRLEvalGeneratedText .
+
+leo:CTRLEvalConsistencyInput a leo:MetricInput ;
+    rdfs:label "CTRLEval consistency inputs"@en ;
+    rdfs:comment "The consistency aspect compares the content prefix with the remaining generated text using a text-infilling model and sentence-specificity weights."@en ;
+    leo:requiresInputText leo:CTRLEvalGeneratedText, leo:CTRLEvalPrefix .
+
+leo:CTRLEvalAttributeInput a leo:MetricInput ;
+    rdfs:label "CTRLEval attribute relevance inputs"@en ;
+    rdfs:comment "The attribute relevance aspect uses generated text, an attribute label and the set of possible labels, together with a text-infilling model, prompt patterns and verbalizers mapping labels to words. No reference text is required."@en ;
+    leo:requiresInputText leo:CTRLEvalGeneratedText, leo:CTRLEvalAttributeLabel .
+
+leo:CTRLEvalGeneratedText a leo:InputText ;
+    rdfs:label "Generated text"@en ;
+    rdfs:comment "In the paper's formulation the generated text contains the content prefix."@en .
+
+leo:CTRLEvalPrefix a leo:InputText ;
+    rdfs:label "Content prefix"@en .
+
+leo:CTRLEvalAttributeLabel a leo:InputText ;
+    rdfs:label "Textual control attribute label"@en ;
+    rdfs:comment "Examples in the study include sentiment and topic labels; the attribute relevance calculation also uses the other labels in the applicable attribute set."@en .
+
+# =============================================================================
+# 4. Output Specification
+# =============================================================================
+leo:CTRLEvalCoherenceOutput a leo:NumericOutput ;
+    rdfs:label "CTRLEval coherence score"@en ;
+    rdfs:comment "A weighted sum of log-probabilities for infilling each sentence from the remaining sentences. The paper weights sentences using normalized inverse sentence frequency."@en ;
+    rdfs:comment "The score is a continuous scalar; no numerical minimum or maximum is explicitly stated."@en ;
+    leo:hasOutputGuidance leo:CTRLEvalCoherenceOutputGuidance .
+
+leo:CTRLEvalConsistencyOutput a leo:NumericOutput ;
+    rdfs:label "CTRLEval prefix consistency score"@en ;
+    rdfs:comment "A weighted sum of two conditional log-probabilities: infilling the continuation from the prefix and infilling the prefix from the continuation. The paper uses normalized inverse sentence frequency weights."@en ;
+    rdfs:comment "The score is a continuous scalar; no numerical minimum or maximum is explicitly stated."@en ;
+    leo:hasOutputGuidance leo:CTRLEvalConsistencyOutputGuidance .
+
+leo:CTRLEvalAttributeOutput a leo:NumericOutput ;
+    rdfs:label "CTRLEval attribute relevance score"@en ;
+    rdfs:comment "For each prompt and verbalizer, the score compares the probability of the chosen label word with the sum of probabilities of the available label words. The paper combines pattern scores using weights derived from those summed probabilities."@en ;
+    rdfs:comment "The paper's equations contain normalization denominators but do not specify a zero-denominator convention. These scores are distinct from the coherence and consistency log-probability scores."@en ;
+    rdfs:comment "The score is a continuous scalar; no numerical minimum or maximum is explicitly stated."@en ;
+    leo:hasOutputGuidance leo:CTRLEvalAttributeOutputGuidance .
+
+# =============================================================================
+# 5. Evaluation Scope
+# =============================================================================
+leo:CTRLEvalScope a leo:EvaluationScope ;
+    rdfs:label "Controlled text generation evaluation"@en ;
+    rdfs:comment "The paper evaluates sentiment-controlled and topic-controlled text generation; these are study tasks, not universal restrictions on the method."@en ;
+    leo:hasTask leo:ControlledTextGeneration ;
+    leo:hasConcern leo:Coherence, leo:PrefixConsistency, leo:AttributeRelevance ;
+    leo:hasScopeGuidance leo:CTRLEvalScopeGuidance .
+
+leo:ControlledTextGeneration a leo:Task ; rdfs:label "Controlled text generation"@en .
+leo:Coherence a leo:Concern ; rdfs:label "Coherence"@en .
+leo:PrefixConsistency a leo:Concern ; rdfs:label "Consistency with a content prefix"@en .
+leo:AttributeRelevance a leo:Concern ; rdfs:label "Relevance to a control attribute"@en .
+
+# =============================================================================
+# 6. Interpretation Guidance
+# =============================================================================
+leo:CTRLEvalCoherenceOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting coherence scores"@en ;
+    leo:hasBestValueInterpretation "A higher coherence score suggests that sentences are more compatible with the remaining generated text under the selected infilling model and weighting; it does not establish overall text quality." ;
+    leo:hasWorstValueInterpretation "A lower coherence score suggests weaker sentence compatibility under the selected model and weighting." .
+
+leo:CTRLEvalConsistencyOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting prefix consistency scores"@en ;
+    leo:hasBestValueInterpretation "A higher consistency score suggests stronger compatibility between the content prefix and continuation under the selected model and weighting." ;
+    leo:hasWorstValueInterpretation "A lower consistency score suggests weaker compatibility between the content prefix and continuation under the selected model and weighting." .
+
+leo:CTRLEvalAttributeOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting attribute relevance scores"@en ;
+    leo:hasBestValueInterpretation "A higher attribute relevance score suggests stronger support for the requested label relative to the available label words under the selected patterns and model." ;
+    leo:hasWorstValueInterpretation "A lower attribute relevance score suggests weaker support for the requested label relative to the available label words under the selected patterns and model." .
+
+leo:CTRLEvalScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "CTRLEval for controlled generation"@en ;
+    leo:hasMetricScopeInterpretation "CTRLEval evaluates sentence coherence, consistency with the content prefix, and relevance to a control attribute as separate aspects. The paper studies sentiment and topic control and evaluates reliability using correlations with human judgments." ;
+    leo:isSupportedBySource <https://aclanthology.org/2022.acl-long.164/> ;
+    rdfs:comment "Paper sections 3.2 and 4.1-4.4."@en .
+
+leo:CTRLEvalRelativeScorePitfall a leo:PitfallGuidance ;
+    rdfs:label "Relative score interpretation"@en ;
+    leo:hasPitfallInterpretation "Absolute scores alone may not indicate text quality. Compare results within the same aspect, task and scoring configuration rather than treating scores as calibrated quality values." .
+
+leo:CTRLEvalPatternPitfall a leo:PitfallGuidance ;
+    rdfs:label "Pattern and model sensitivity"@en ;
+    leo:hasPitfallInterpretation "Pattern design, the number and weighting of evaluators, prompts, verbalizers and the base model can affect results. Multiple pattern evaluators are used to mitigate pattern-design bias, not to guarantee its absence." ;
+    leo:isSupportedBySource <https://aclanthology.org/2022.acl-long.164/> ;
+    rdfs:comment "Paper sections 3.1, 4.5, 4.7-4.8 and 5."@en .
+
+leo:CTRLEvalGeneralizationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Study-specific generalization"@en ;
+    leo:hasPitfallInterpretation "The reported human-judgment correlations and model- and quality-drift analyses concern the paper's evaluation settings; they do not establish the same performance for every task, control variable or generated-text distribution." ;
+    leo:isSupportedBySource <https://aclanthology.org/2022.acl-long.164/> ;
+    rdfs:comment "Paper sections 4.4-4.6 and 5."@en .

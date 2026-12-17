@@ -1,0 +1,146 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:NDCGAtK a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "nDCG@K" ;
+    rdfs:label "nDCG@K"@en ;
+    rdfs:comment "Normalized discounted cumulative gain at rank K evaluates a ranked retrieval result relative to an ideal, using relevance gains and position-based discounting."@en ;
+    leo:hasUnderlyingTechnique leo:DiscountedCumulativeGain ;
+    leo:hasSource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    leo:hasInput leo:NDCGAtKInput ;
+    leo:hasOutput leo:NDCGAtKOutput, leo:NDCGAtKStudyAggregateOutput ;
+    leo:appliedWithinEvaluationScope leo:NDCGAtKScope, leo:NDCGAtKTRECStudyScope ;
+    leo:hasMetricGuidance leo:NDCGAtKScopeGuidance, leo:NDCGAtKTRECStudyGuidance ;
+    leo:hasPitfallGuidance leo:RetrievalCutoffComparabilityPitfall, leo:NDCGAtKConfigurationPitfall,
+        leo:NDCGAtKIdealPitfall, leo:NDCGAtKZeroIdealPitfall, leo:NDCGAtKShortListPitfall,
+        leo:NDCGAtKRedundancyPitfall, leo:NDCGAtKAggregationPitfall .
+
+leo:DiscountedCumulativeGain a leo:UnderlyingTechnique ;
+    rdfs:label "Discounted cumulative gain"@en ;
+    rdfs:comment "Accumulates relevance gain along a ranked list while discounting gain at later positions."@en .
+
+# 2. Provenance
+<https://dl.acm.org/doi/epdf/10.1145/582415.582418> a leo:PublishedSource ;
+    rdfs:label "Cumulated Gain-Based Evaluation of IR Techniques"@en ;
+    rdfs:comment "ACM Transactions on Information Systems, volume 20, number 4, pages 422-446."@en ;
+    leo:hasAuthor leo:KalervoJarvelin, leo:JaanaKekalainen ;
+    leo:publishedOn "2002-10"^^xsd:gYearMonth .
+
+leo:KalervoJarvelin a foaf:Person ; foaf:name "Kalervo Järvelin" .
+leo:JaanaKekalainen a foaf:Person ; foaf:name "Jaana Kekäläinen" .
+
+# 3. Input Prerequisites
+leo:NDCGAtKInput a leo:MetricInput ;
+    rdfs:label "nDCG@K inputs"@en ;
+    rdfs:comment "A ranked result list for a query, cutoff K, relevance judgments and gain weights, a discounting configuration, and the ideal ranking based on the query's relevance base. The relevance judgments are reference information and need not be reference texts."@en ;
+    rdfs:comment "The ideal is based on the judged relevance base for the query, not merely a reordering of the items returned by the evaluated system."@en .
+
+# 4. Output Specification
+leo:NDCGAtKOutput a leo:NumericOutput ;
+    rdfs:label "Per-query nDCG@K"@en ;
+    rdfs:comment "For a query, discounted gain accumulated through rank K is divided by ideal discounted gain at the same rank. This ratio is defined when the ideal gain is positive. The 0-1 scale can also be expressed as 0-100 percent."@en ;
+    rdfs:comment "In the paper's definition, each gain at rank i below the logarithm base b is undiscounted; for i at or beyond b it is divided by log base b of i. The paper illustrates several relevance weights and discount bases rather than requiring one universal configuration."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:NDCGAtKOutputGuidance .
+
+leo:NDCGAtKStudyAggregateOutput a leo:NumericOutput ;
+    rdfs:label "TREC study normalized average DCG at K"@en ;
+    rdfs:comment "In the case-study curves, the paper divides the average actual DCG at each rank by the average ideal DCG at that rank. This ratio of averages is distinct from averaging per-query normalized scores; no universal cross-query aggregation is specified."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:NDCGAtKStudyAggregateGuidance .
+
+# 5. Evaluation Scope
+leo:NDCGAtKScope a leo:EvaluationScope ;
+    rdfs:label "Ranked retrieval evaluation at K"@en ;
+    leo:hasTask leo:Retrieval ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasScopeGuidance leo:NDCGAtKScopeGuidance .
+
+leo:NDCGAtKTRECStudyScope a leo:EvaluationScope ;
+    rdfs:label "TREC-7 ranked retrieval case study"@en ;
+    rdfs:seeAlso <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    leo:hasTask leo:Retrieval ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasContext leo:NDCGAtKTRECStudyContext ;
+    leo:hasScopeGuidance leo:NDCGAtKTRECStudyGuidance .
+
+leo:NDCGAtKTRECStudyContext a leo:Context ;
+    rdfs:label "TREC-7 ad hoc manual track"@en ;
+    rdfs:comment "The case study compares runs from five participants on 20 topics using four-level topical relevance reassessments. It tests gain weights including 0-1-1-1 and 0-1-10-100 and logarithm bases 2 and 10; these are study conditions, not universal requirements."@en .
+
+leo:Retrieval a leo:Task ; rdfs:label "Retrieval"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:NDCGAtKOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting per-query nDCG@K"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that discounted gain through K is close to the ideal gain under the selected judgments and weights. A score of 1 indicates equal gain to the ideal, not necessarily a unique ideal ordering." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates little discounted gain relative to the ideal. No relevant items in the top K can yield zero when ideal gain is positive; a near-zero score does not necessarily mean there are no relevant items." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 2.2-2.3."@en .
+
+leo:NDCGAtKStudyAggregateGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting normalized average DCG"@en ;
+    leo:hasBestValueInterpretation "A value near 1 indicates that average actual discounted gain at K is close to average ideal gain for the study's queries." ;
+    leo:hasWorstValueInterpretation "A value near 0 indicates little average actual discounted gain relative to average ideal gain at K." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 2.3 and 3.3."@en .
+
+leo:NDCGAtKScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "nDCG@K in ranked retrieval"@en ;
+    leo:hasMetricScopeInterpretation "The score compares discounted gain in the first K results with an ideal based on the query's relevance base. It can use graded relevance and favors earlier gain according to the chosen discount; it does not assess results beyond K." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 2.2-2.3 and 4."@en .
+
+leo:NDCGAtKTRECStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "nDCG in the TREC-7 study"@en ;
+    leo:hasMetricScopeInterpretation "The study illustrates that relevance weighting and discounting can change comparisons between retrieval runs. Its normalized curves divide average actual vectors by average ideal vectors; results are specific to the study." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 3.3-3.6 and 4."@en .
+
+leo:RetrievalCutoffComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Retrieval cutoff and relevance judgments"@en ;
+    leo:hasPitfallInterpretation "Different cutoff values or relevance judgments can make retrieval scores difficult to compare; check both before comparing results." .
+
+leo:NDCGAtKConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Gain weights and discounting"@en ;
+    leo:hasPitfallInterpretation "The choice of relevance gain weights and rank discount affects results and can change system comparisons. Select and report these settings for the evaluation scenario." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 3.3 and 4."@en .
+
+leo:NDCGAtKIdealPitfall a leo:PitfallGuidance ;
+    rdfs:label "Ideal ranking and relevance base"@en ;
+    leo:hasPitfallInterpretation "An ideal formed only by reordering the returned items is not the paper's ideal based on the query's relevance base; it can omit relevant documents the system did not retrieve." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 2.2-2.4."@en .
+
+leo:NDCGAtKZeroIdealPitfall a leo:PitfallGuidance ;
+    rdfs:label "Zero ideal gain"@en ;
+    leo:hasPitfallInterpretation "When ideal discounted gain is zero, the normalization ratio is undefined. The paper does not specify a score convention for this case." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper section 2.3, equation 5."@en .
+
+leo:NDCGAtKShortListPitfall a leo:PitfallGuidance ;
+    rdfs:label "Result list shorter than K"@en ;
+    leo:hasPitfallInterpretation "A scoring convention for a result list shorter than K is unspecified; check the chosen implementation." .
+
+leo:NDCGAtKRedundancyPitfall a leo:PitfallGuidance ;
+    rdfs:label "Document redundancy and relevance"@en ;
+    leo:hasPitfallInterpretation "The paper notes that the measures do not account for overlap or redundancy between documents, or for changes in relevance judgments as a user examines results." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper section 4, Limitations."@en .
+
+leo:NDCGAtKAggregationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Cross-query aggregation"@en ;
+    leo:hasPitfallInterpretation "Normalizing average DCG by average ideal DCG is not the same operation as averaging per-query normalized DCG. The paper describes normalized per-query vectors and uses normalized average vectors for its case-study curves; report the aggregation used." ;
+    leo:isSupportedBySource <https://dl.acm.org/doi/epdf/10.1145/582415.582418> ;
+    rdfs:comment "Paper sections 2.3, 3.3 and 4."@en .

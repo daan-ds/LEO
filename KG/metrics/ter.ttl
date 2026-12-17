@@ -1,0 +1,137 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# 1. Core Metric Identity
+leo:TER a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "TER" ;
+    rdfs:label "Translation Edit Rate"@en ;
+    rdfs:comment "TER measures reference-based translation dissimilarity as an edit count normalized by the average number of reference words. It is also called Translation Error Rate in the GALE community."@en ;
+    leo:hasUnderlyingTechnique leo:WordEditDistanceWithShifts ;
+    leo:hasSource <https://aclanthology.org/2006.amta-papers.25/> ;
+    leo:hasInput leo:TERInput ;
+    leo:hasOutput leo:TEROutput ;
+    leo:appliedWithinEvaluationScope leo:TERTranslationScope, leo:TER2006StudyScope ;
+    leo:hasMetricGuidance leo:TERTranslationGuidance, leo:TER2006StudyGuidance ;
+    leo:hasPitfallGuidance leo:TERSemanticPitfall, leo:TERSearchPitfall,
+        leo:TERConfigurationPitfall, leo:TERZeroDenominatorPitfall .
+
+leo:WordEditDistanceWithShifts a leo:UnderlyingTechnique ;
+    rdfs:label "Word edit distance with shifts"@en ;
+    rdfs:comment "Compares word sequences using insertions, deletions, substitutions and shifts of contiguous word sequences."@en .
+
+# 2. Provenance
+<https://aclanthology.org/2006.amta-papers.25/> a leo:PublishedSource ;
+    rdfs:label "A Study of Translation Edit Rate with Targeted Human Annotation"@en ;
+    leo:hasAuthor leo:MatthewSnover, leo:BonnieDorr, leo:RichardSchwartz,
+        leo:LinneaMicciulla, leo:JohnMakhoul ;
+    leo:publishedOn "2006-08"^^xsd:gYearMonth ;
+    rdfs:comment "Snover et al., Proceedings of the 7th Conference of the Association for Machine Translation in the Americas, pages 223-231."@en .
+
+leo:MatthewSnover a foaf:Person ; foaf:name "Matthew Snover" .
+leo:BonnieDorr a foaf:Person ; foaf:name "Bonnie Dorr" .
+leo:RichardSchwartz a foaf:Person ; foaf:name "Richard Schwartz" .
+leo:LinneaMicciulla a foaf:Person ; foaf:name "Linnea Micciulla" .
+leo:JohnMakhoul a foaf:Person ; foaf:name "John Makhoul" .
+
+# 3. Input Prerequisites
+leo:TERInput a leo:MetricInput ;
+    rdfs:label "TER input requirements"@en ;
+    rdfs:comment "A candidate translation and one or more reference translations. The 2006 method selects the fewest edits to a reference and divides by the average reference length in words."@en ;
+    leo:requiresInputText leo:TERCandidate, leo:TERReference .
+
+leo:TERCandidate a leo:InputText ;
+    rdfs:label "Candidate translation"@en .
+
+leo:TERReference a leo:ReferenceText ;
+    rdfs:label "Reference translation"@en .
+
+# 4. Output Specification
+leo:TEROutput a leo:NumericOutput ;
+    rdfs:label "TER edit rate in percent"@en ;
+    rdfs:comment "On the percentage scale, TER is the selected edit count divided by average reference length in words, multiplied by 100. Lower scores are better. The score is unbounded above."@en ;
+    rdfs:comment "The 2006 definition uses minimum edits to a reference. Its implementation approximates the minimum using greedy constrained shift search and beam-based edit-distance computation. Each insertion, deletion, substitution or contiguous phrase shift has unit cost; the paper treats punctuation as words and case differences as edits."@en ;
+    rdfs:comment "The paper reports sentence-level correlations; it does not specify a zero-denominator convention for empty references or how to aggregate sentence scores into a system-level TER."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasBestValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:TEROutputGuidance, leo:TERPercentGuidance .
+
+# 5. Evaluation Scope
+leo:TERTranslationScope a leo:EvaluationScope ;
+    rdfs:label "Machine translation evaluation"@en ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasScopeGuidance leo:TERTranslationGuidance .
+
+leo:MachineTranslation a leo:Task ;
+    rdfs:label "Machine translation"@en .
+
+leo:TranslationQuality a leo:Concern ;
+    rdfs:label "Translation quality"@en .
+
+leo:TER2006StudyScope a leo:EvaluationScope ;
+    rdfs:label "TER 2006 Arabic-to-English study"@en ;
+    rdfs:comment "A study-specific scope, not a general language restriction."@en ;
+    rdfs:seeAlso <https://aclanthology.org/2006.amta-papers.25/> ;
+    leo:hasTask leo:MachineTranslation ;
+    leo:hasConcern leo:TranslationQuality ;
+    leo:hasContext leo:TER2006StudyContext ;
+    leo:hasScopeGuidance leo:TER2006StudyGuidance .
+
+leo:TER2006StudyContext a leo:Context ;
+    rdfs:label "MTEval 2004 Arabic-to-English evaluation"@en ;
+    rdfs:comment "The study used 100 source sentences, two systems and four untargeted reference translations per sentence. The evaluation language is English."@en ;
+    leo:hasLanguage <http://id.loc.gov/vocabulary/iso639-1/en> .
+
+<http://id.loc.gov/vocabulary/iso639-1/en> a dcterms:LinguisticSystem ;
+    rdfs:label "English"@en .
+
+# 6. Interpretation Guidance
+leo:TEROutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting TER"@en ;
+    leo:hasBestValueInterpretation "A score of 0% means no edits were needed to match a reference under the scoring configuration, provided the reference-length denominator is nonzero. A score near 0% means few edits relative to the average reference length." ;
+    leo:hasWorstValueInterpretation "Higher scores mean more edits relative to the average reference length." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper sections 3 and 6."@en .
+
+leo:TERPercentGuidance a leo:OutputGuidance ;
+    rdfs:label "Examples on the TER percentage scale"@en ;
+    leo:hasWorstValueInterpretation "There is no fixed upper limit or worst score. A TER of 100% means the edit count equals the average number of reference words, not necessarily that all content is incorrect. A TER of 300% means three edits per reference word on average; a much longer hypothesis or substantial irrelevant content can contribute to such a score." .
+
+leo:TERTranslationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "TER in machine translation evaluation"@en ;
+    leo:hasMetricScopeInterpretation "TER compares a machine translation with reference translations by counting word edits and shifts. It is useful for comparing translations, but its exact-reference edit count does not itself assess semantic equivalence." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper sections 2-4."@en .
+
+leo:TER2006StudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "TER in the 2006 evaluation"@en ;
+    leo:hasMetricScopeInterpretation "The paper compares sentence-level TER with human adequacy and fluency judgments for two Arabic-to-English systems. Its reported Pearson correlation magnitudes with the averaged human judgments were 0.390 for one untargeted reference and 0.539 for four; the paper reports magnitudes because lower TER and higher human ratings indicate better quality." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper sections 5-6 and table 3. One-reference correlations are averaged over the four individual references."@en .
+
+leo:TERSemanticPitfall a leo:PitfallGuidance ;
+    rdfs:label "Edit distance and translation meaning"@en ;
+    leo:hasPitfallInterpretation "TER measures edits needed to match a reference, not meaning itself. A fluent, semantically acceptable translation can receive a high edit rate when its wording differs from the available references." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper sections 3-4."@en .
+
+leo:TERSearchPitfall a leo:PitfallGuidance ;
+    rdfs:label "Approximating the minimum edit count"@en ;
+    leo:hasPitfallInterpretation "The 2006 implementation uses a constrained greedy shift search and beam search because optimal edit distance with shifts is expensive. Its reported edit count is an approximation, not a guarantee of the global minimum." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper section 3."@en .
+
+leo:TERConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "TER configuration and reference comparability"@en ;
+    leo:hasPitfallInterpretation "TER depends on the references and scoring configuration. The 2006 implementation uses equal edit costs and counts punctuation and case differences; the paper also reports different results for one and four references. Check these choices and the score scale before comparing results." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper sections 3 and 6."@en .
+
+leo:TERZeroDenominatorPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty reference-length denominator"@en ;
+    leo:hasPitfallInterpretation "The paper does not specify how TER is computed when the average reference length is zero. Do not assume the printed ratio assigns a score in that case." ;
+    leo:isSupportedBySource <https://aclanthology.org/2006.amta-papers.25/> ;
+    rdfs:comment "Paper section 3."@en .

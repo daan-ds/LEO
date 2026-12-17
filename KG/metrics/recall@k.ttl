@@ -1,0 +1,88 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 1. Core Metric Identity
+leo:RecallAtK a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "Recall@K" ;
+    rdfs:label "Recall@K"@en ;
+    rdfs:comment "Measures the proportion of relevant documents or passages retrieved within the top K results."@en ;
+    leo:hasUnderlyingTechnique leo:TopKRelevanceCounting ;
+    leo:hasInput leo:RecallAtKInput ;
+    leo:hasOutput leo:RecallAtKFraction, leo:RecallAtKPercentage ;
+    leo:appliedWithinEvaluationScope leo:RecallAtKScope ;
+    leo:hasMetricGuidance leo:RecallAtKScopeGuidance ;
+    leo:hasPitfallGuidance leo:TopKRankingBlindnessPitfall, leo:RetrievalCutoffComparabilityPitfall,
+        leo:RecallAtKAnswerUsePitfall, leo:RecallAtKEmptyRelevantPitfall .
+
+leo:TopKRelevanceCounting a leo:UnderlyingTechnique ;
+    rdfs:label "Top-K relevance counting"@en ;
+    rdfs:comment "Counts or detects relevant items within a ranked list's cutoff."@en .
+
+# 2. Provenance
+leo:RecallAtK rdfs:comment "A standard information retrieval metric with no single creator."@en .
+
+# 3. Input Prerequisites
+leo:RecallAtKInput a leo:MetricInput ;
+    rdfs:label "Recall@K inputs"@en ;
+    rdfs:comment "For a query, use a ranked result list, a positive cutoff K, and relevance judgments identifying the available relevant items. The judgments are not necessarily reference texts."@en .
+
+# 4. Output Specification
+leo:RecallAtKFraction a leo:NumericOutput ;
+    rdfs:label "Recall@K fraction"@en ;
+    rdfs:comment "For a query, divide the number of relevant items in the top K by the number of available relevant items. The order of items within the top K does not affect the score. Cross-query aggregation is unspecified."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "1.0"^^xsd:decimal ;
+    leo:hasBestValue "1.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:RecallAtKFractionGuidance .
+
+leo:RecallAtKPercentage a leo:NumericOutput ;
+    rdfs:label "Recall@K percentage"@en ;
+    rdfs:comment "The fractional recall score expressed as a percentage, with the same per-query interpretation."@en ;
+    leo:hasMinimumValue "0.0"^^xsd:decimal ;
+    leo:hasMaximumValue "100.0"^^xsd:decimal ;
+    leo:hasBestValue "100.0"^^xsd:decimal ;
+    leo:hasWorstValue "0.0"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:RecallAtKPercentageGuidance .
+
+# 5. Evaluation Scope
+leo:RecallAtKScope a leo:EvaluationScope ;
+    rdfs:label "Retrieval coverage evaluation"@en ;
+    leo:hasTask leo:Retrieval ;
+    leo:hasConcern leo:Relevance ;
+    leo:hasScopeGuidance leo:RecallAtKScopeGuidance .
+
+leo:Retrieval a leo:Task ; rdfs:label "Retrieval"@en .
+leo:Relevance a leo:Concern ; rdfs:label "Relevance"@en .
+
+# 6. Interpretation Guidance
+leo:RecallAtKFractionGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting fractional Recall@K"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that most available relevant items were retrieved within the top K." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates that many available relevant items were missed by the top K." .
+
+leo:RecallAtKPercentageGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting percentage Recall@K"@en ;
+    leo:hasBestValueInterpretation "A score near 100% indicates that most available relevant items were retrieved within the top K." ;
+    leo:hasWorstValueInterpretation "A score near 0% indicates that many available relevant items were missed by the top K." .
+
+leo:RecallAtKScopeGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "Recall@K for retrieval coverage"@en ;
+    leo:hasMetricScopeInterpretation "Recall@K assesses coverage of relevant items by the top K retrieved results, relative to the available relevant items." .
+
+leo:TopKRankingBlindnessPitfall a leo:PitfallGuidance ;
+    rdfs:label "Ordering within the top K"@en ;
+    leo:hasPitfallInterpretation "The score ignores the order of retrieved items within the top K, so relevant items near the cutoff can appear as favorable as those ranked first." .
+
+leo:RetrievalCutoffComparabilityPitfall a leo:PitfallGuidance ;
+    rdfs:label "Retrieval cutoff and relevance judgments"@en ;
+    leo:hasPitfallInterpretation "Different cutoff values or relevance judgments can make retrieval scores difficult to compare; check both before comparing results." .
+
+leo:RecallAtKAnswerUsePitfall a leo:PitfallGuidance ;
+    rdfs:label "Retrieval coverage and answer use"@en ;
+    leo:hasPitfallInterpretation "Retrieving relevant information does not establish that it is used correctly to answer a question." .
+
+leo:RecallAtKEmptyRelevantPitfall a leo:PitfallGuidance ;
+    rdfs:label "No available relevant items"@en ;
+    leo:hasPitfallInterpretation "The recall ratio is undefined when there are no available relevant items; the score convention for this case is unspecified." .

@@ -1,0 +1,159 @@
+@prefix leo: <https://w3id.org/leo-ontology/#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# 1. Core Metric Identity
+leo:SentenceMoversSimilarity a leo:Metric, leo:NonLLMJudgedMetric ;
+    leo:hasName "Sentence Mover's Similarity" ;
+    rdfs:label "Sentence Mover's Similarity"@en ;
+    rdfs:comment "Sentence Mover's Similarity (SMS) compares multi-sentence texts by optimally transporting weighted sentence embeddings. The 2019 paper distinguishes SMS from Sentence and Word Mover's Similarity, which also includes word embeddings."@en ;
+    leo:hasUnderlyingTechnique leo:EmbeddingMoverDistance ;
+    leo:hasSource <https://aclanthology.org/P19-1264/> ;
+    leo:hasInput leo:SentenceMoversSimilarityInput ;
+    leo:hasOutput leo:SentenceMoversSimilarityOutput, leo:SentenceMoversSimilarityDisplayedOutput ;
+    leo:appliedWithinEvaluationScope leo:SMSGenerationScope, leo:SMSSummaryStudyScope, leo:SMSEssayStudyScope ;
+    leo:hasMetricGuidance leo:SMSGenerationGuidance, leo:SMSSummaryStudyGuidance, leo:SMSEssayStudyGuidance ;
+    leo:hasPitfallGuidance leo:SMSFactualPitfall, leo:SMSImportancePitfall,
+        leo:SMSRepresentationPitfall, leo:SMSConfigurationPitfall, leo:SMSEmptyTextPitfall .
+
+leo:EmbeddingMoverDistance a leo:UnderlyingTechnique ;
+    rdfs:label "Embedding-based mover distance"@en ;
+    rdfs:comment "Compares weighted text representations using the cost of transporting representation mass between texts."@en .
+
+# 2. Provenance
+<https://aclanthology.org/P19-1264/> a leo:PublishedSource ;
+    rdfs:label "Sentence Mover's Similarity: Automatic Evaluation for Multi-Sentence Texts"@en ;
+    leo:hasAuthor leo:ElizabethClark, leo:AsliCelikyilmaz, leo:NoahASmith ;
+    leo:publishedOn "2019-07"^^xsd:gYearMonth .
+
+leo:ElizabethClark a foaf:Person ; foaf:name "Elizabeth Clark" .
+leo:AsliCelikyilmaz a foaf:Person ; foaf:name "Asli Celikyilmaz" .
+leo:NoahASmith a foaf:Person ; foaf:name "Noah A. Smith" .
+
+# 3. Input Prerequisites
+leo:SentenceMoversSimilarityInput a leo:MetricInput ;
+    rdfs:label "Sentence Mover's Similarity inputs"@en ;
+    rdfs:comment "A text to evaluate and a reference text, represented by sentence embeddings. The paper compares generated summaries with human reference summaries and also studies human-authored essays against a reference essay."@en ;
+    leo:requiresInputText leo:SMSCandidate, leo:SMSReference .
+
+leo:SMSCandidate a leo:InputText ;
+    rdfs:label "Text to evaluate"@en .
+leo:SMSReference a leo:ReferenceText ;
+    rdfs:label "Reference text"@en ;
+    rdfs:comment "The study uses human-authored reference texts; this is not asserted as a universal requirement."@en .
+
+# 4. Output Specification
+leo:SentenceMoversSimilarityOutput a leo:NumericOutput ;
+    rdfs:label "Sentence Mover's Similarity on a 0-1 scale"@en ;
+    rdfs:comment "Higher values indicate greater similarity under the chosen sentence representations and transport configuration. The paper describes an underlying minimum transport cost but does not separately state an exact cost-to-similarity formula for SMS."@en ;
+    rdfs:comment "In the 2019 method, sentence vectors average their word embeddings; sentences are weighted by their word counts relative to the document length, and the transport optimization uses Euclidean distances. The study considers GloVe and ELMo embeddings."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "1"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SMSOutputGuidance .
+
+leo:SentenceMoversSimilarityDisplayedOutput a leo:NumericOutput ;
+    rdfs:label "Sentence Mover's Similarity on the paper's display scale"@en ;
+    rdfs:comment "For readability, the paper scales displayed sentence-mover metric scores by a factor of 1,000. These displayed values are not on the 0-1 scale."@en ;
+    leo:hasMinimumValue "0"^^xsd:decimal ;
+    leo:hasMaximumValue "1000"^^xsd:decimal ;
+    leo:hasOutputGuidance leo:SMSDisplayedOutputGuidance .
+
+# 5. Evaluation Scope
+leo:SMSGenerationScope a leo:EvaluationScope ;
+    rdfs:label "Multi-sentence text generation evaluation"@en ;
+    leo:hasTask leo:TextGeneration ;
+    leo:hasScopeGuidance leo:SMSGenerationGuidance .
+
+leo:TextGeneration a leo:Task ;
+    rdfs:label "Text Generation"@en .
+leo:Summarization a leo:Task ;
+    rdfs:label "Summarization"@en .
+leo:EssayAssessment a leo:Task ;
+    rdfs:label "Essay assessment"@en .
+leo:NewsDomain a leo:Domain ;
+    rdfs:label "News"@en .
+
+leo:SMSSummaryStudyScope a leo:EvaluationScope ;
+    rdfs:label "SMS CNN/Daily Mail summarization study"@en ;
+    rdfs:comment "This study-specific scope is not a general domain restriction."@en ;
+    rdfs:seeAlso <https://aclanthology.org/P19-1264/> ;
+    leo:hasTask leo:Summarization ;
+    leo:hasContext leo:SMSSummaryStudyContext ;
+    leo:hasScopeGuidance leo:SMSSummaryStudyGuidance .
+
+leo:SMSSummaryStudyContext a leo:Context ;
+    rdfs:label "CNN/Daily Mail news summaries"@en ;
+    rdfs:comment "Machine-generated summaries are compared with human reference summaries and human ratings."@en ;
+    leo:hasDomain leo:NewsDomain .
+
+leo:SMSEssayStudyScope a leo:EvaluationScope ;
+    rdfs:label "SMS student essay assessment study"@en ;
+    rdfs:comment "A study of human-authored essays, not a requirement that all evaluated texts be generated by a model."@en ;
+    rdfs:seeAlso <https://aclanthology.org/P19-1264/> ;
+    leo:hasTask leo:EssayAssessment ;
+    leo:hasContext leo:SMSEssayStudyContext ;
+    leo:hasScopeGuidance leo:SMSEssayStudyGuidance .
+
+leo:SMSEssayStudyContext a leo:Context ;
+    rdfs:label "Student essay evaluation context"@en ;
+    rdfs:comment "The paper evaluates a subset of graded responses to one tenth-grade test question against a top-scoring reference essay."@en .
+
+# 6. Interpretation Guidance
+leo:SMSOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting 0-1 SMS scores"@en ;
+    leo:hasBestValueInterpretation "A score near 1 indicates that the selected sentence representations are closely aligned under the transport-based similarity; it does not prove that the texts are factually or semantically identical." ;
+    leo:hasWorstValueInterpretation "A score near 0 indicates low similarity under the selected sentence representations and scoring configuration." .
+
+leo:SMSDisplayedOutputGuidance a leo:OutputGuidance ;
+    rdfs:label "Interpreting the paper's displayed SMS scores"@en ;
+    leo:hasBestValueInterpretation "Higher displayed scores indicate greater similarity; the paper scales displayed sentence-mover metric scores by 1,000 for readability." ;
+    leo:hasWorstValueInterpretation "Lower displayed scores indicate less similarity under the selected configuration." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper introduction, footnote 1, and section 3."@en .
+
+leo:SMSGenerationGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SMS in multi-sentence text evaluation"@en ;
+    leo:hasMetricScopeInterpretation "SMS compares texts using transport between sentence embeddings rather than requiring exact word matches. The paper also explores SMS as a reward when training a summarization model." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper sections 3 and 5."@en .
+
+leo:SMSSummaryStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SMS in the CNN/Daily Mail study"@en ;
+    leo:hasMetricScopeInterpretation "For the studied generated summaries, the paper reports Spearman correlations with human judgments of 0.258 using GloVe and 0.253 using ELMo, versus 0.117 for ROUGE-L. These are study-specific results." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper section 4.1 and table 2."@en .
+
+leo:SMSEssayStudyGuidance a leo:MetricScopeGuidance ;
+    rdfs:label "SMS in the student essay study"@en ;
+    leo:hasMetricScopeInterpretation "For the studied student essays, the paper reports Spearman correlations with human grades of 0.457 using GloVe and 0.451 using ELMo. These correlations do not establish that the metric replaces human grading." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper section 4.2 and table 2."@en .
+
+leo:SMSFactualPitfall a leo:PitfallGuidance ;
+    rdfs:label "Semantic similarity and factual accuracy"@en ;
+    leo:hasPitfallInterpretation "A high similarity score does not guarantee factual correctness. The paper gives a summary example with an important factual difference that embedding-based metrics rate highly." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper section 4.1 and table 3."@en .
+
+leo:SMSImportancePitfall a leo:PitfallGuidance ;
+    rdfs:label "Similarity and important information"@en ;
+    leo:hasPitfallInterpretation "High semantic similarity does not necessarily mean a summary captures the most important information." .
+
+leo:SMSRepresentationPitfall a leo:PitfallGuidance ;
+    rdfs:label "Sentence representation limitations"@en ;
+    leo:hasPitfallInterpretation "Embedding-based comparisons may miss distinctions important to meaning. In one example, rearranging clauses leaves the sentence-mover scores unchanged even though the wording order differs." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper introduction and table 1; the example does not establish that every word-order change is ignored."@en .
+
+leo:SMSConfigurationPitfall a leo:PitfallGuidance ;
+    rdfs:label "SMS configuration and score comparability"@en ;
+    leo:hasPitfallInterpretation "Check the embedding model, sentence representations and weights, preprocessing, reference and display scale before comparing scores. The paper studies both GloVe and ELMo and removes punctuation and stopwords for intrinsic evaluation; contextual embeddings are computed before that removal." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper sections 3-4 and appendix A.1."@en .
+
+leo:SMSEmptyTextPitfall a leo:PitfallGuidance ;
+    rdfs:label "Empty text after preprocessing"@en ;
+    leo:hasPitfallInterpretation "The sentence weights divide by the document word count. The paper does not specify a score convention when that count is zero; check how the implementation handles an empty text after preprocessing." ;
+    leo:isSupportedBySource <https://aclanthology.org/P19-1264/> ;
+    rdfs:comment "Paper section 3.1, equation 4, and appendix A.1."@en .
