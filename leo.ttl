@@ -17,14 +17,14 @@
 
 <https://w3id.org/leo-ontology/> a owl:Ontology ;
     owl:versionIRI <https://w3id.org/leo-ontology/1.0> ;
-    # owl:versionInfo "1.0" ;
+    owl:versionInfo "1.0" ;
     dcterms:title "LLM Evaluation Ontology"@en ;
     dcterms:description "An ontology organised into six parts: core metric identity, provenance, input prerequisites, output specification, evaluation scope, and interpretation guidance."@en ;
     dcterms:creator "Daan Di Scala"@en ;
     dcterms:creator "Mara Spadon"@en ; 
     dcterms:issued "2026-12-09"^^xsd:date ;
     dcterms:created "2026-12-09"^^xsd:date ; 
-    dcterms:modified "2026-12-14"^^xsd:date ;
+    dcterms:modified "2026-12-17"^^xsd:date ;
     dcterms:publisher "TNO"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:bibliographicCitation "LEO: An Ontology for Large Language Model Evaluation Metrics"@en ;
